@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://portal.tcoefs-unijos.org",
   ),
-openGraph: {
+  openGraph: {
     type: "website",
     locale: "en_NG",
     url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://portal.tcoefs-unijos.org",
@@ -44,6 +44,21 @@ openGraph: {
     title: "TETFUND Centre of Excellence in Food Security Portal - University of Jos",
     description:
       "Official digital operations portal for the TETFUND Centre of Excellence in Food Security.",
+    images: [
+      {
+        url: "/tcoefs-logo.png",
+        width: 512,
+        height: 512,
+        alt: "TCoEFS Portal logo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TETFUND Centre of Excellence in Food Security Portal - University of Jos",
+    description:
+      "Official digital operations portal for the TETFUND Centre of Excellence in Food Security.",
+    images: ["/tcoefs-logo.png"],
   },
   robots: {
     index: true,
