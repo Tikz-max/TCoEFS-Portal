@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   title: "Training courses",
   description: "Practical short courses in farming, food processing and livestock at the TETFund Centre of Excellence in Food Security, University of Jos.",
 };
-export const revalidate = 60;
+/** Read when visited, so a database outage cannot block a deployment. */
+export const dynamic = "force-dynamic";
 
 const TONE: Record<string, Tone> = { Open: "green", "Closing Soon": "amber", "In Progress": "blue", Completed: "grey" };
 

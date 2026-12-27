@@ -8,7 +8,8 @@ import { getPublicTrainingCatalogue } from "@/features/training/catalogue";
 import { upcoming } from "@/lib/dates";
 import { coursePhoto, programmePhoto } from "@/lib/photos";
 
-export const revalidate = 300;
+/** Read when visited, so a database outage cannot block a deployment. */
+export const dynamic = "force-dynamic";
 
 const paths = [
   {

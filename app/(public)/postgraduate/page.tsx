@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   title: "Postgraduate programmes",
   description: "Postgraduate programmes at the TETFund Centre of Excellence in Food Security, University of Jos. Read the requirements and apply online.",
 };
-export const revalidate = 60;
+/** Read when visited, so a database outage cannot block a deployment. */
+export const dynamic = "force-dynamic";
 
 export default async function PostgraduatePage() {
   const programmes = await getPublicPostgraduateCatalogue();

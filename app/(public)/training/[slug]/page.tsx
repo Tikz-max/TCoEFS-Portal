@@ -7,7 +7,8 @@ import { getPublicTrainingDetailBySlug } from "@/features/training/catalogue";
 import { upcoming } from "@/lib/dates";
 import { coursePhoto } from "@/lib/photos";
 
-export const revalidate = 60;
+/** Read when visited, so a database outage cannot block a deployment. */
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 const load = cache(getPublicTrainingDetailBySlug);

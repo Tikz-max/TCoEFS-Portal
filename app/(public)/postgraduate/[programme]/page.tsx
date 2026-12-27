@@ -7,7 +7,8 @@ import { getPublicPostgraduateProgrammeBySlug } from "@/features/postgraduate/ca
 import { isPast, upcoming } from "@/lib/dates";
 import { programmePhoto } from "@/lib/photos";
 
-export const revalidate = 60;
+/** Read when visited, so a database outage cannot block a deployment. */
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ programme: string }> };
 const load = cache(getPublicPostgraduateProgrammeBySlug);
