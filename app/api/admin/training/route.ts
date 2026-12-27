@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   createAdminTrainingProgramme,
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
       feeType: body?.feeType === "tiered" ? "tiered" : "single",
       feeTiers: Array.isArray(body?.feeTiers) ? body.feeTiers : [],
     });
+    revalidatePath("/", "layout"); // public pages show the change at once
     return NextResponse.json({ success: true, data });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {

@@ -7,7 +7,7 @@ import { ProgrammeForm } from "@/components/admin/ProgrammeForm";
 import { PROGRAMME_STATUS } from "@/components/admin/status";
 import { Page, PageHead } from "@/components/portal/ui";
 import { Tag } from "@/components/site/ui";
-import { getAdminPostgraduateProgrammes, getPostgraduateAdminLayoutUser } from "@/features/postgraduate/catalogue";
+import { applicationFee, getAdminPostgraduateProgrammes, getPostgraduateAdminLayoutUser } from "@/features/postgraduate/catalogue";
 
 export const metadata: Metadata = { title: "Postgraduate programmes" };
 
@@ -27,7 +27,7 @@ export default async function AdminPostgraduatePage() {
             key={p.id}
             title={p.title}
             href={`/admin/postgraduate/${p.id}`}
-            lines={[[p.code, p.mode].filter(Boolean).join(", "), `${money(p.fees)} application fee${p.deadline ? `, closes ${p.deadline}` : ""}`]}
+            lines={[[p.code, p.mode].filter(Boolean).join(", "), `${money(applicationFee(p.fees))} application fee${p.deadline ? `, closes ${p.deadline}` : ""}`]}
             tag={<Tag tone={PROGRAMME_STATUS[p.status].tone}>{PROGRAMME_STATUS[p.status].label}</Tag>}
             actions={mayDelete && p.canDelete ? <DeleteRecord url={`/api/admin/postgraduate/${p.id}`} name={p.title} /> : undefined}
           />

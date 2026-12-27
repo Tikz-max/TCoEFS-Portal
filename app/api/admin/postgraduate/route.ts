@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   createAdminPostgraduateProgramme,
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
       msc_admission_requirements: typeof body?.msc_admission_requirements === "string" ? body.msc_admission_requirements : undefined,
       registration_info: typeof body?.registration_info === "string" ? body.registration_info : undefined,
     });
+    revalidatePath("/", "layout"); // public pages show the change at once
     return NextResponse.json({ success: true, data });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { saveAdminTrainingSchedule, type TrainingScheduleDay } from "@/features/training/workspace";
 
@@ -9,6 +10,7 @@ export async function POST(
     const resolved = await params;
     const body = (await request.json()) as { schedule?: TrainingScheduleDay[] };
     await saveAdminTrainingSchedule(resolved.id, body.schedule || []);
+    revalidatePath("/", "layout"); // public pages show the change at once
     return NextResponse.json({ success: true });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
