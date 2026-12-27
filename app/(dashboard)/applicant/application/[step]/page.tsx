@@ -1,3 +1,4 @@
+import { applicationFee } from "@/features/postgraduate/catalogue";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DetailsStep, ProgrammeStep, SendApplication } from "@/components/apply/ApplicationSteps";
@@ -9,7 +10,6 @@ import { Note, Page, PageHead, Panel } from "@/components/portal/ui";
 import { PillLink } from "@/components/site/ui";
 import { getApplicantDashboardSnapshot, getProgrammeOptions, REQUIRED_DOCUMENTS } from "@/features/applications";
 import { getApplicationProgress, getStepCompletion, isStepOpen } from "@/features/applications/progress";
-import { DEFAULT_APPLICATION_FEE } from "@/features/payments";
 
 export const metadata: Metadata = { title: "Apply" };
 
@@ -46,7 +46,7 @@ export default async function ApplicationStepPage({ params, searchParams }: { pa
 
   const programme = programmes.find((p) => p.slug === app.programmeSlug);
   const documents = REQUIRED_DOCUMENTS.map((d) => ({ type: d.type, label: d.label, uploaded: !app.missingDocuments.includes(d.label) }));
-  const fee = programme?.fees || DEFAULT_APPLICATION_FEE;
+  const fee = applicationFee(programme?.fees);
   const receiptSent = app.paymentStatus === "pending_approval";
   const paid = app.paymentStatus === "successful";
   const paymentLocked = receiptSent || paid;

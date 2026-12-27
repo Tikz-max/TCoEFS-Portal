@@ -18,7 +18,7 @@ import {
   buildPaymentRejectedEmail,
 } from "@/lib/email/payment-templates";
 import { getCoursePricing } from "@/features/elearning/access";
-import { getPostgraduateProgrammeOptions } from "@/features/postgraduate/catalogue";
+import { applicationFee, getPostgraduateProgrammeOptions } from "@/features/postgraduate/catalogue";
 import { trainingFee } from "./training-fee";
 import type { Database } from "@/types/database.types";
 
@@ -36,7 +36,6 @@ type ElearningEnrollmentRow =
 type ElearningCourseRow =
   Database["public"]["Tables"]["elearning_courses"]["Row"];
 
-export const DEFAULT_APPLICATION_FEE = 25000;
 const ALLOWED_ADMIN_ROLES = new Set([
   "admissions_officer",
   "training_coordinator",
@@ -392,7 +391,7 @@ async function amountDue(input: {
     const application = await owned("applications", "programme_id");
     const programmes = await getPostgraduateProgrammeOptions();
     const fee = programmes.find((p) => p.slug === application.programme_id)?.fees;
-    return fee && fee > 0 ? fee : DEFAULT_APPLICATION_FEE;
+    return applicationFee(fee);
   }
 
   if (input.entityType === "training_application") {

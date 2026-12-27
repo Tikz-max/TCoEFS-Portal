@@ -183,6 +183,7 @@ export default async function HomePage() {
                   title={p.title}
                   facts={[
                     { label: "Study", value: p.mode.split(";")[0] },
+                    { label: "Application fee", value: p.fee },
                     { label: "Apply by", value: upcoming(p.deadline) },
                   ]}
                   cta="View programme"

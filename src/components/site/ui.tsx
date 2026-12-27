@@ -197,7 +197,7 @@ export function PhotoCard({
           <dl className="mt-4 space-y-1.5 border-t border-line pt-4 text-[0.875rem]">
             {facts.map((f) => (
               <div key={f.label} className="flex gap-2">
-                <dt className="w-[4.75rem] shrink-0 text-stone">{f.label}</dt>
+                <dt className="w-[6.5rem] shrink-0 text-stone">{f.label}</dt>
                 <dd className="font-semibold text-ink">{f.value}</dd>
               </div>
             ))}

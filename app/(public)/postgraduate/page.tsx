@@ -39,6 +39,7 @@ export default async function PostgraduatePage() {
                 facts: [
                   { label: "Study", value: p.mode },
                   { label: "Length", value: p.duration },
+                  { label: "Application fee", value: p.fee },
                   { label: "Apply by", value: upcoming(p.deadline) },
                 ],
                 cta: "View programme",

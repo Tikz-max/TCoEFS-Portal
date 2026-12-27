@@ -27,7 +27,6 @@ export default async function ProgrammePage({ params }: Props) {
   const length = [prog.pgdDuration && { label: "PGD", value: prog.pgdDuration }, prog.mscDuration && { label: "Master's", value: prog.mscDuration }].filter(
     (r): r is { label: string; value: string } => Boolean(r),
   );
-  const freeFee = /^\D*0+(\.0+)?$/.test(prog.fee);
 
   return (
     <>
@@ -94,7 +93,7 @@ export default async function ProgrammePage({ params }: Props) {
             { label: "Starts", value: datesPassed ? "Next date to be announced" : prog.startDate },
             { label: "Study", value: prog.mode },
             ...(length.length > 0 ? length : [{ label: "Length", value: prog.duration }]),
-            { label: "Application fee", value: freeFee ? "Shown at the payment step" : prog.fee },
+            { label: "Application fee", value: prog.fee },
             ...(prog.awardingBody ? [{ label: "Awarded by", value: prog.awardingBody }] : []),
           ]}
           primary={{ label: "Start application", href: beginPath }}

@@ -403,6 +403,13 @@ export function parseTextareaList(value: string) {
     .filter(Boolean);
 }
 
+const DEFAULT_APPLICATION_FEE = 25000;
+
+/** What an applicant is asked to pay. A programme with no fee set uses the standard one. */
+export function applicationFee(fees: number | string | null | undefined) {
+  return Number(fees) > 0 ? Number(fees) : DEFAULT_APPLICATION_FEE;
+}
+
 export function normalizePostgraduateStatus(
   status: PostgraduateProgrammeRow["status"]
 ): "Open" | "Closing Soon" {
@@ -607,7 +614,7 @@ export async function getPublicPostgraduateCatalogue(): Promise<PublicPostgradua
     code: row.code,
     mode: row.mode,
     duration: row.duration,
-    fee: formatCurrency(Number(row.fees || 0)),
+    fee: formatCurrency(applicationFee(row.fees)),
     deadline: row.deadline,
     status: normalizePostgraduateStatus(row.status),
   }));
@@ -628,7 +635,7 @@ export async function getPublicPostgraduateProgrammeBySlug(
     startDate: row.start_date,
     mode: row.mode,
     duration: row.duration,
-    fee: formatCurrency(Number(row.fees || 0)),
+    fee: formatCurrency(applicationFee(row.fees)),
     overview: row.overview,
     outcomes: row.outcomes,
     eligibility: row.eligibility,
