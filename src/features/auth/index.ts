@@ -6,6 +6,9 @@ import { redirect } from "next/navigation";
 import type { UserRole } from "@/lib/contracts/status";
 import { sendEmailWithResend } from "@/lib/email/resend";
 import { buildAuthEmailTemplate } from "@/lib/email/auth-templates";
+import { checkRateLimit, getRateLimitKey } from "@/lib/utils/rate-limit";
+import { headers } from "next/headers";
+import { safeInternalPath } from "@/lib/safe-path";
 
 /**
  * Auth Server Actions
@@ -20,6 +23,8 @@ import { buildAuthEmailTemplate } from "@/lib/email/auth-templates";
 export interface SignInResult {
   success: boolean;
   error?: string;
+  /** The password was right but the email address has not been confirmed yet. */
+  needsVerification?: boolean;
   redirectTo?: string;
 }
 
@@ -28,13 +33,35 @@ interface AuthRedirectOptions {
 }
 
 function normalizeRequestedRedirect(value: string | null | undefined): string | null {
+  value = safeInternalPath(value);
   if (!value) return null;
-  if (!value.startsWith("/") || value.startsWith("//")) return null;
   if (value === "/applicant") return "/applicant/dashboard";
   if (value === "/training") return "/training/dashboard";
   if (value === "/elearning") return "/elearning/dashboard";
   return value;
 }
+
+/**
+ * Roles a visitor may ask for when registering. Server actions can be called
+ * with any argument, so staff roles are refused here, not only in the form.
+ */
+const SELF_REGISTER_ROLES: readonly UserRole[] = ["participant", "training_coordinator", "e_learning_coordinator"];
+const REGISTER_INTENTS = ["postgraduate", "training", "elearning"];
+const MIN_PASSWORD_LENGTH = 8;
+
+function siteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://portal.tcoefs-unijos.org").replace(/\/$/, "");
+}
+
+/** True when this visitor may send another email; keeps the forms from being used to flood an inbox. */
+async function mayEmail(action: string, email: string) {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const byAddress = checkRateLimit(getRateLimitKey(email.toLowerCase(), action), { windowMs: 15 * 60_000, maxRequests: 4 });
+  const byVisitor = checkRateLimit(getRateLimitKey(ip, action), { windowMs: 60 * 60_000, maxRequests: 30 });
+  return byAddress.allowed && byVisitor.allowed;
+}
+
+const TOO_MANY = "Too many requests. Wait a few minutes, then try again.";
 
 function requiresCoordinatorApproval(role: UserRole) {
   return role === "training_coordinator" || role === "e_learning_coordinator";
@@ -76,9 +103,12 @@ export async function signIn(
     });
 
     if (error) {
+      if (error.code === "email_not_confirmed") {
+        return { success: false, needsVerification: true, error: "Confirm your email address before you sign in." };
+      }
       return {
         success: false,
-        error: error.message,
+        error: error.code === "invalid_credentials" ? "The email address or password is not right." : error.message,
       };
     }
 
@@ -173,11 +203,21 @@ export async function signUp(
   options: AuthRedirectOptions = {}
 ): Promise<SignUpResult> {
   try {
-    const startedAt = Date.now();
-    console.log("[auth.signUp] start", { email, registrationIntent });
+    if (!SELF_REGISTER_ROLES.includes(role) || !REGISTER_INTENTS.includes(registrationIntent)) {
+      return { success: false, error: "This type of account cannot be created here." };
+    }
+    if (!firstName.trim() || !lastName.trim()) {
+      return { success: false, error: "Enter your first and last name." };
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return { success: false, error: `Use a password of at least ${MIN_PASSWORD_LENGTH} characters.` };
+    }
+    if (!(await mayEmail("signup", email))) return { success: false, error: TOO_MANY };
 
-    const supabase = await createClient();
-    const callbackUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/api/auth/callback`;
+    const startedAt = Date.now();
+    console.log("[auth.signUp] start", { registrationIntent });
+
+    const callbackUrl = `${siteUrl()}/api/auth/callback`;
 
     // Generate signup link (creates auth user if not existing)
     const generateLinkStartedAt = Date.now();
@@ -210,7 +250,10 @@ export async function signUp(
       });
       return {
         success: false,
-        error: linkError?.message || "Could not generate verification email link.",
+        error:
+          (linkError as { code?: string } | null)?.code === "email_exists"
+            ? "An account with this email address already exists. Sign in, or reset your password."
+            : linkError?.message || "Could not generate verification email link.",
       };
     }
 
@@ -225,7 +268,7 @@ export async function signUp(
     const verificationTemplate = buildAuthEmailTemplate({
       actionType: "signup",
       recipientEmail: email,
-      actionLink: generatedLink.properties.action_link,
+      actionLink: `${callbackUrl}?token_hash=${generatedLink.properties.hashed_token}&type=signup`,
       otpCode: generatedLink.properties.email_otp,
     });
 
@@ -258,7 +301,7 @@ export async function signUp(
       ? "pending"
       : "approved";
 
-    const { error: profileError } = await supabase.from("profiles").insert({
+    const { error: profileError } = await adminClient.from("profiles").insert({
       user_id: userId,
       first_name: firstName,
       last_name: lastName,
@@ -282,7 +325,6 @@ export async function signUp(
 
     console.log("[auth.signUp] success", {
       totalMs: Date.now() - startedAt,
-      email,
       registrationIntent,
     });
 
@@ -320,67 +362,48 @@ export async function signOut(): Promise<void> {
  * Send password reset email
  */
 export async function resetPassword(email: string): Promise<SignUpResult> {
+  // The same answer whether or not the address has an account, so the form
+  // cannot be used to find out who is registered.
+  const sent = {
+    success: true,
+    message: "If an account uses this email address, a reset link is on its way.",
+  };
+
   try {
-    const startedAt = Date.now();
-    console.log("[auth.resetPassword] start", { email });
+    if (!(await mayEmail("reset-password", email))) return { success: false, error: TOO_MANY };
 
     const { data, error } = await adminClient.auth.admin.generateLink({
       type: "recovery",
       email,
-      options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/reset-password`,
-      },
-    });
-    console.log("[auth.resetPassword] admin.generateLink finished", {
-      ms: Date.now() - startedAt,
-      hasError: Boolean(error),
-      hasActionLink: Boolean(data?.properties?.action_link),
     });
 
     if (error) {
-      return {
-        success: false,
-        error: error.message,
-      };
+      if (error.status === 404 || error.code === "user_not_found") return sent;
+      console.error("[auth.resetPassword] generateLink error:", error.message);
+      return { success: false, error: "The reset email could not be sent. Try again in a few minutes." };
     }
 
-    if (!data?.properties?.action_link) {
-      return {
-        success: false,
-        error: "Could not generate reset email link.",
-      };
-    }
-
-    const resetTemplate = buildAuthEmailTemplate({
+    const template = buildAuthEmailTemplate({
       actionType: "recovery",
       recipientEmail: email,
-      actionLink: data.properties.action_link,
-      otpCode: data.properties.email_otp,
+      // The token is used only when the new password is submitted, so a mail
+      // scanner that opens the link does not spend it.
+      actionLink: `${siteUrl()}/reset-password?token_hash=${data.properties.hashed_token}`,
     });
 
-    const sentResetEmail = await sendEmailWithResend({
+    const result = await sendEmailWithResend({
       to: email,
-      subject: resetTemplate.subject,
-      html: resetTemplate.html,
-      text: resetTemplate.text,
-    });
-    console.log("[auth.resetPassword] sendEmailWithResend finished", {
-      totalMs: Date.now() - startedAt,
-      success: sentResetEmail.success,
-      error: sentResetEmail.error,
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
     });
 
-    if (!sentResetEmail.success) {
-      return {
-        success: false,
-        error: sentResetEmail.error || "Failed to send password reset email.",
-      };
+    if (!result.success) {
+      console.error("[auth.resetPassword] email error:", result.error);
+      return { success: false, error: "The reset email could not be sent. Try again in a few minutes." };
     }
 
-    return {
-      success: true,
-      message: "Password reset email sent. Please check your inbox.",
-    };
+    return sent;
   } catch (error) {
     console.error("Password reset error:", error);
     return {
@@ -391,20 +414,56 @@ export async function resetPassword(email: string): Promise<SignUpResult> {
 }
 
 /**
+ * Set a new password with the token from a reset email
+ */
+export async function completePasswordReset(tokenHash: string, newPassword: string): Promise<SignUpResult> {
+  if (newPassword.length < MIN_PASSWORD_LENGTH) {
+    return { success: false, error: `Use a password of at least ${MIN_PASSWORD_LENGTH} characters.` };
+  }
+  try {
+    const supabase = await createClient();
+
+    // The token is spent on first use. If the password is then refused, the
+    // recovery session it opened lets the person try another one. That session
+    // must be a recovery session, not just any signed-in browser.
+    const { error: tokenError } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+    if (tokenError) {
+      const { data } = await supabase.auth.getClaims();
+      const amr = (data?.claims?.amr ?? []) as Array<{ method?: string } | string>;
+      const recovering = amr.some((m) => ["otp", "recovery"].includes(typeof m === "string" ? m : m.method || ""));
+      if (!recovering) {
+        return { success: false, error: "This reset link has expired or has already been used. Ask for a new one." };
+      }
+    }
+
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) return { success: false, error: error.message };
+
+    // Sign in again with the new password; this also applies the coordinator approval check.
+    await supabase.auth.signOut();
+    return { success: true, message: "Your password has been changed." };
+  } catch (error) {
+    console.error("Password reset completion error:", error);
+    return { success: false, error: "An unexpected error occurred. Please try again." };
+  }
+}
+
+/**
  * Resend account verification email
  */
 export async function resendVerificationEmail(
   email: string
 ): Promise<ResendVerificationResult> {
   try {
+    if (!(await mayEmail("resend-verification", email))) return { success: false, error: TOO_MANY };
+
     const startedAt = Date.now();
-    console.log("[auth.resendVerification] start", { email });
 
     const { data, error } = await adminClient.auth.admin.generateLink({
       type: "magiclink",
       email,
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/api/auth/callback`,
+        redirectTo: `${siteUrl()}/api/auth/callback`,
       },
     });
     console.log("[auth.resendVerification] admin.generateLink finished", {
@@ -430,7 +489,7 @@ export async function resendVerificationEmail(
     const resendTemplate = buildAuthEmailTemplate({
       actionType: "magiclink",
       recipientEmail: email,
-      actionLink: data.properties.action_link,
+      actionLink: `${siteUrl()}/api/auth/callback?token_hash=${data.properties.hashed_token}&type=magiclink`,
       otpCode: data.properties.email_otp,
     });
 
@@ -557,37 +616,6 @@ export async function verifySignupCode(
     return {
       success: false,
       error: "An unexpected error occurred during verification.",
-    };
-  }
-}
-
-/**
- * Update user password (used after reset link click)
- */
-export async function updatePassword(newPassword: string): Promise<SignUpResult> {
-  try {
-    const supabase = await createClient();
-
-    const { error } = await supabase.auth.updateUser({
-      password: newPassword,
-    });
-
-    if (error) {
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
-
-    return {
-      success: true,
-      message: "Password updated successfully.",
-    };
-  } catch (error) {
-    console.error("Password update error:", error);
-    return {
-      success: false,
-      error: "An unexpected error occurred. Please try again.",
     };
   }
 }

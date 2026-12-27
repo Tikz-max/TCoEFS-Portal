@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
+import { userEmails } from "@/lib/supabase/user-emails";
 
 const PRIVILEGED_ROLES = new Set(["admin", "super_admin"]);
 
@@ -38,14 +39,7 @@ export async function GET() {
       return NextResponse.json({ success: true, data: [] });
     }
 
-    const { data: authUsers, error: authError } = await (adminClient
-      .from("users")
-      .select("id,email")
-      .in("id", userIds) as any);
-
-    if (authError) throw new Error(authError.message);
-
-    const userEmailMap = new Map((authUsers || []).map((u: any) => [u.id, u.email]));
+    const userEmailMap = await userEmails(userIds);
 
     const coordinators = (pendingProfiles || []).map((item: any) => ({
       userId: item.user_id,

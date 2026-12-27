@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -93,30 +94,6 @@ interface TrainingDetailDrawerProps {
 /* ============================================================================
    DESIGN TOKENS (Matching admin theme)
    ============================================================================ */
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-};
-
-const shadow = {
-  drawer:
-    "inset 0 4px 0 rgba(255,255,255,0.85), 0 20px 40px rgba(45,90,45,0.2), 0 40px 60px rgba(45,90,45,0.1)",
-};
-
 export function TrainingDetailDrawer({
   training,
   userRole,
@@ -137,7 +114,7 @@ export function TrainingDetailDrawer({
       registration_closed: { bg: C.warningBg, color: C.warningText },
       in_progress: { bg: C.infoBg, color: C.infoText },
       completed: { bg: C.whisper, color: C.primary },
-      cancelled: { bg: "#FEE2E2", color: "#991B1B" },
+      cancelled: { bg: "#fde8e8", color: "#991B1B" },
     };
     return styles[status];
   };
@@ -254,7 +231,7 @@ export function TrainingDetailDrawer({
               style={{
                 display: "inline-block",
                 padding: "6px 14px",
-                borderRadius: 16,
+                borderRadius: 8,
                 background: statusStyle.bg,
                 color: statusStyle.color,
                 fontSize: 13,
@@ -268,7 +245,7 @@ export function TrainingDetailDrawer({
           {/* Info Grid */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 20, marginBottom: 24 }}>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <Calendar size={12} style={{ display: "inline", marginRight: 4 }} />
                 Schedule
               </label>
@@ -277,7 +254,7 @@ export function TrainingDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <MapPin size={12} style={{ display: "inline", marginRight: 4 }} />
                 Venue
               </label>
@@ -286,7 +263,7 @@ export function TrainingDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <Tag size={12} style={{ display: "inline", marginRight: 4 }} />
                 Category
               </label>
@@ -295,7 +272,7 @@ export function TrainingDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <DollarSign size={12} style={{ display: "inline", marginRight: 4 }} />
                 Fee
               </label>
@@ -304,7 +281,7 @@ export function TrainingDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <UserCheck size={12} style={{ display: "inline", marginRight: 4 }} />
                 Coordinator
               </label>
@@ -313,7 +290,7 @@ export function TrainingDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <Users size={12} style={{ display: "inline", marginRight: 4 }} />
                 Registrations
               </label>
@@ -325,7 +302,7 @@ export function TrainingDetailDrawer({
 
           {/* Description */}
           <div style={{ marginBottom: 24 }}>
-            <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 8 }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 8 }}>
               <FileText size={12} style={{ display: "inline", marginRight: 4 }} />
               Description
             </label>
@@ -337,7 +314,7 @@ export function TrainingDetailDrawer({
           {/* Registered Participants */}
           {training.registrations.length > 0 ? (
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 12 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 12 }}>
                 <Users size={12} style={{ display: "inline", marginRight: 4 }} />
                 Registered Participants ({training.registrations.length})
               </label>
@@ -363,7 +340,7 @@ export function TrainingDetailDrawer({
                         borderRadius: 8,
                         background: reg.status === "attended" ? C.successBg : C.whisper,
                         color: reg.status === "attended" ? C.successText : C.textSec,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 600,
                       }}
                     >
@@ -495,7 +472,7 @@ export function TrainingDetailDrawer({
                 flex: 1,
                 height: 40,
                 padding: "0 16px",
-                borderRadius: 6,
+                borderRadius: 999,
                 border: "none",
                 background: C.primary,
                 color: C.white,

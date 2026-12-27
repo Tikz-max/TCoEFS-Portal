@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { X, Plus, AlertCircle } from "lucide-react";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -55,29 +56,6 @@ interface TrainingNewDrawerProps {
   onClose: () => void;
   onCreate: (newTraining: Partial<Training>) => void;
 }
-
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  errorBg: "#FEE2E2",
-  errorText: "#991B1B",
-};
-
-const shadow = {
-  drawer:
-    "inset 0 4px 0 rgba(255,255,255,0.85), 0 20px 40px rgba(45,90,45,0.2), 0 40px 60px rgba(45,90,45,0.1)",
-};
 
 const categories = [
   "Agriculture",
@@ -270,7 +248,7 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
                 }}
               />
               {errors.title && (
-                <p style={{ fontSize: 11, color: C.errorText, marginTop: 4 }}>{errors.title}</p>
+                <p style={{ fontSize: 12, color: C.errorText, marginTop: 4 }}>{errors.title}</p>
               )}
             </div>
 
@@ -326,7 +304,7 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
                   ))}
                 </select>
                 {errors.category && (
-                  <p style={{ fontSize: 11, color: C.errorText, marginTop: 4 }}>{errors.category}</p>
+                  <p style={{ fontSize: 12, color: C.errorText, marginTop: 4 }}>{errors.category}</p>
                 )}
               </div>
               <div>
@@ -351,7 +329,7 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
                   }}
                 />
                 {errors.fee && (
-                  <p style={{ fontSize: 11, color: C.errorText, marginTop: 4 }}>{errors.fee}</p>
+                  <p style={{ fontSize: 12, color: C.errorText, marginTop: 4 }}>{errors.fee}</p>
                 )}
               </div>
             </div>
@@ -378,7 +356,7 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
                   }}
                 />
                 {errors.startDate && (
-                  <p style={{ fontSize: 11, color: C.errorText, marginTop: 4 }}>{errors.startDate}</p>
+                  <p style={{ fontSize: 12, color: C.errorText, marginTop: 4 }}>{errors.startDate}</p>
                 )}
               </div>
               <div>
@@ -401,7 +379,7 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
                   }}
                 />
                 {errors.endDate && (
-                  <p style={{ fontSize: 11, color: C.errorText, marginTop: 4 }}>{errors.endDate}</p>
+                  <p style={{ fontSize: 12, color: C.errorText, marginTop: 4 }}>{errors.endDate}</p>
                 )}
               </div>
             </div>
@@ -428,7 +406,7 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
                 }}
               />
               {errors.venue && (
-                <p style={{ fontSize: 11, color: C.errorText, marginTop: 4 }}>{errors.venue}</p>
+                <p style={{ fontSize: 12, color: C.errorText, marginTop: 4 }}>{errors.venue}</p>
               )}
             </div>
 
@@ -455,7 +433,7 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
                 }}
               />
               {errors.capacity && (
-                <p style={{ fontSize: 11, color: C.errorText, marginTop: 4 }}>{errors.capacity}</p>
+                <p style={{ fontSize: 12, color: C.errorText, marginTop: 4 }}>{errors.capacity}</p>
               )}
             </div>
 
@@ -528,14 +506,14 @@ export function TrainingNewDrawer({ currentUser, onClose, onCreate }: TrainingNe
               flex: 1,
               height: 40,
               padding: "0 16px",
-              borderRadius: 6,
+              borderRadius: 999,
               border: "none",
-              background: `linear-gradient(180deg, ${C.medium}, ${C.primary})`,
+              background: C.primary,
               color: C.white,
               fontSize: 13,
               fontWeight: 700,
               cursor: "pointer",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(12,42,28,0.15), 0 2px 4px rgba(12,42,28,0.1)",
             }}
           >
             Create Training

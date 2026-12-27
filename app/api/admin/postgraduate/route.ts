@@ -36,6 +36,12 @@ export async function POST(request: Request) {
       outcomes: Array.isArray(body?.outcomes) ? body.outcomes.map(String) : [],
       eligibility: String(body?.eligibility || ""),
       required_documents: Array.isArray(body?.required_documents) ? body.required_documents.map(String) : [],
+      programme_objectives: Array.isArray(body?.programme_objectives) ? body.programme_objectives.map(String) : undefined,
+      core_modules: Array.isArray(body?.core_modules) ? body.core_modules.map(String) : undefined,
+      career_outcomes: Array.isArray(body?.career_outcomes) ? body.career_outcomes.map(String) : undefined,
+      pgd_admission_requirements: typeof body?.pgd_admission_requirements === "string" ? body.pgd_admission_requirements : undefined,
+      msc_admission_requirements: typeof body?.msc_admission_requirements === "string" ? body.msc_admission_requirements : undefined,
+      registration_info: typeof body?.registration_info === "string" ? body.registration_info : undefined,
     });
     return NextResponse.json({ success: true, data });
   } catch (error) {

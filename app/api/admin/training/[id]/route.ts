@@ -66,7 +66,7 @@ export async function PATCH(
       audience: Array.isArray(body?.audience) ? body.audience.map(String) : undefined,
       contactEmail: typeof body?.contactEmail === "string" ? body.contactEmail : undefined,
       contactPhone: typeof body?.contactPhone === "string" ? body.contactPhone : undefined,
-      feeType: body?.feeType === "tiered" ? "tiered" : "single",
+      feeType: body?.feeType === "tiered" || body?.feeType === "single" ? body.feeType : undefined,
       feeTiers: Array.isArray(body?.feeTiers) ? body.feeTiers : undefined,
     });
     return NextResponse.json({ success: true, data });

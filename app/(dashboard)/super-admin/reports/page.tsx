@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Calendar, FileText, Users, CreditCard, BookOpen, GraduationCap } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
+import { C } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -35,26 +36,7 @@ import { Sidebar } from "@/components/layout/sidebar/Sidebar";
 
 type ReportTab = "applications" | "training" | "elearning" | "payments";
 
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-};
-
-const shadow = { elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12)" };
+const shadow = { elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(12,42,28,0.12)" };
 
 const mockApplications = [
   { id: "APP-001", applicant: "Aisha Mohammed", programme: "TCoEFS Foundation Programme 2026", status: "approved", appliedDate: "10 Mar 2026" },
@@ -90,17 +72,17 @@ const mockPayments = [
 
 const getStatusBadge = (status: string) => {
   const styles: Record<string, { bg: string; color: string }> = {
-    approved: { bg: C.successBg, color: C.successText }, pending: { bg: C.warningBg, color: C.warningText }, rejected: { bg: "#FEE2E2", color: "#991B1B" },
-    registered: { bg: C.infoBg, color: C.infoText }, attended: { bg: C.successBg, color: C.successText }, cancelled: { bg: "#FEE2E2", color: "#991B1B" },
+    approved: { bg: C.successBg, color: C.successText }, pending: { bg: C.warningBg, color: C.warningText }, rejected: { bg: "#fde8e8", color: "#991B1B" },
+    registered: { bg: C.infoBg, color: C.infoText }, attended: { bg: C.successBg, color: C.successText }, cancelled: { bg: "#fde8e8", color: "#991B1B" },
     completed: { bg: C.successBg, color: C.successText }, in_progress: { bg: C.infoBg, color: C.infoText }, enrolled: { bg: C.whisper, color: C.primary },
-    successful: { bg: C.successBg, color: C.successText }, failed: { bg: "#FEE2E2", color: "#991B1B" },
+    successful: { bg: C.successBg, color: C.successText }, failed: { bg: "#fde8e8", color: "#991B1B" },
   };
   const style = styles[status] || { bg: C.canvas, color: C.textSec };
   const label = status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  return <span style={{ display: "inline-block", padding: "3px 8px", borderRadius: 8, background: style.bg, color: style.color, fontSize: 11, fontWeight: 600 }}>{label}</span>;
+  return <span style={{ display: "inline-block", padding: "3px 8px", borderRadius: 8, background: style.bg, color: style.color, fontSize: 12, fontWeight: 600 }}>{label}</span>;
 };
 
-const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };
+const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };
 
 export default function SuperAdminReportsPage() {
   const [activeTab, setActiveTab] = useState<ReportTab>("applications");
@@ -149,7 +131,7 @@ export default function SuperAdminReportsPage() {
 
       <main style={{ flex: 1, padding: "32px 40px" }}>
         <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.6px", marginBottom: 4 }}>Reports</h1>
+          <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.005em", marginBottom: 4 }}>Reports</h1>
           <p style={{ fontSize: 14, color: C.textSec }}>Full system reports across all modules</p>
         </div>
 
@@ -166,7 +148,7 @@ export default function SuperAdminReportsPage() {
             const isActive = activeTab === tab.key;
             return (
               <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{ padding: "12px 20px", border: "none", background: "transparent", color: isActive ? C.primary : C.textSec, fontSize: 14, fontWeight: 600, cursor: "pointer", borderBottom: isActive ? `2px solid ${C.primary}` : "2px solid transparent", display: "flex", alignItems: "center", gap: 8 }}>
-                <Icon size={16} />{tab.label}<span style={{ padding: "2px 8px", borderRadius: 10, background: isActive ? C.whisper : C.canvas, color: isActive ? C.primary : C.textMuted, fontSize: 12 }}>{tab.count}</span>
+                <Icon size={16} />{tab.label}<span style={{ padding: "2px 8px", borderRadius: 8, background: isActive ? C.whisper : C.canvas, color: isActive ? C.primary : C.textMuted, fontSize: 12 }}>{tab.count}</span>
               </button>
             );
           })}

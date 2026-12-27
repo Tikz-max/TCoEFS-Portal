@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import type { Course, CourseFilters } from "@/types/elearning.types";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -44,31 +45,6 @@ interface CourseTableProps {
   coordinatorId?: string;
   isSuperAdmin?: boolean;
 }
-
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningText: "#92400E",
-  warningBg: "#FEF3C7",
-  infoText: "#1E40AF",
-  infoBg: "#DBEAFE",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev1: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12), 0 8px 16px rgba(45,90,45,0.08)",
-};
 
 const categories = [
   "All Categories",
@@ -233,7 +209,7 @@ export function CourseTable({
         >
           {/* Status filter */}
           <div>
-            <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 6 }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 6 }}>
               Status
             </label>
             <select
@@ -260,7 +236,7 @@ export function CourseTable({
 
           {/* Category filter */}
           <div>
-            <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 6 }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 6 }}>
               Category
             </label>
             <select
@@ -318,22 +294,22 @@ export function CourseTable({
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr style={{ background: C.canvas }}>
-              <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
+              <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
                 Course
               </th>
-              <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
+              <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
                 Category
               </th>
-              <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
+              <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
                 Modules
               </th>
-              <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
+              <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
                 Participants
               </th>
-              <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
+              <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>
                 Status
               </th>
-              <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, width: 160 }}>
+              <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, width: 160 }}>
                 Actions
               </th>
             </tr>
@@ -361,7 +337,7 @@ export function CourseTable({
                       <div
                         style={{
                           fontFamily: "monospace",
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 500,
                           color: C.textMuted,
                           letterSpacing: "0.2px",
@@ -383,7 +359,7 @@ export function CourseTable({
                       style={{
                         display: "inline-block",
                         padding: "4px 10px",
-                        borderRadius: 12,
+                        borderRadius: 8,
                         background: C.whisper,
                         color: C.primary,
                         fontSize: 12,
@@ -408,7 +384,7 @@ export function CourseTable({
                         {course.enrolledCount}
                       </span>
                       {course.completedCount > 0 && (
-                        <span style={{ fontSize: 11, color: C.successText }}>
+                        <span style={{ fontSize: 12, color: C.successText }}>
                           ({course.completedCount} done)
                         </span>
                       )}
@@ -419,7 +395,7 @@ export function CourseTable({
                       style={{
                         display: "inline-block",
                         padding: "4px 10px",
-                        borderRadius: 12,
+                        borderRadius: 8,
                         background: statusStyle.bg,
                         color: statusStyle.color,
                         fontSize: 12,

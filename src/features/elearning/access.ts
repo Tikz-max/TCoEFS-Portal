@@ -32,7 +32,7 @@ const DEFAULT_COURSE_METADATA: CourseCommerceMetadata = {
   level: "General",
   durationLabel: "Self-paced",
   certificateEnabled: true,
-  accent: "#2D5A2D",
+  accent: "#0d4a2d",
 };
 
 const COURSE_COMMERCE_METADATA: Record<string, CourseCommerceMetadata> = {
@@ -43,7 +43,7 @@ const COURSE_COMMERCE_METADATA: Record<string, CourseCommerceMetadata> = {
     level: "Beginner",
     durationLabel: "6 hrs",
     certificateEnabled: true,
-    accent: "#7C3AED",
+    accent: "#4b3b78",
   },
   "post-harvest-management-storage": {
     pricingType: "paid",
@@ -52,7 +52,7 @@ const COURSE_COMMERCE_METADATA: Record<string, CourseCommerceMetadata> = {
     level: "Intermediate",
     durationLabel: "8 hrs",
     certificateEnabled: true,
-    accent: "#2D5A2D",
+    accent: "#0d4a2d",
   },
   "soil-health-fertility-management": {
     pricingType: "free",
@@ -70,7 +70,7 @@ const COURSE_COMMERCE_METADATA: Record<string, CourseCommerceMetadata> = {
     level: "Advanced",
     durationLabel: "9 hrs",
     certificateEnabled: true,
-    accent: "#1E40AF",
+    accent: "#1d4f7c",
   },
   "climate-smart-agriculture-elearning": {
     pricingType: "paid",

@@ -16,6 +16,7 @@ import {
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
 import type { Course } from "@/types/elearning.types";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -49,34 +50,6 @@ import type { Course } from "@/types/elearning.types";
    - Auth: Super Admin only
    ============================================================================ */
 
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  goldBg: "#FDF3D0",
-  goldText: "#92400E",
-  dangerBg: "#FEE2E2",
-  dangerText: "#991B1B",
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15)",
-  elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12)",
-};
-
 const mockCourses: (Course & { coordinatorEmail?: string; requestedPublishAt?: string })[] = [
   { id: "CRS-2026-001", title: "Sustainable Food Systems Management", description: "Comprehensive course on sustainable food production and distribution.", category: "Agriculture", status: "published", coordinatorId: "COORD-001", coordinatorName: "Prof. Chukwuma Obi", coordinatorEmail: "c.obi@tcoefs.org", modules: [], passThreshold: 70, enrolledCount: 89, completedCount: 34, createdAt: "2026-01-15", updatedAt: "2026-03-10" },
   { id: "CRS-2026-002", title: "Agricultural Value Chain Analysis", description: "Learn to analyze and optimize agricultural value chains.", category: "Economics", status: "published", coordinatorId: "COORD-001", coordinatorName: "Prof. Chukwuma Obi", coordinatorEmail: "c.obi@tcoefs.org", modules: [], passThreshold: 65, enrolledCount: 67, completedCount: 28, createdAt: "2026-02-01", updatedAt: "2026-03-05" },
@@ -96,14 +69,14 @@ const getStatusBadge = (status: Course["status"]) => {
   return <span style={{ padding: "4px 10px", borderRadius: 6, background: s.bg, color: s.color, fontSize: 12, fontWeight: 600 }}>{s.label}</span>;
 };
 
-const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };
+const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };
 
 function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: React.ReactNode; color: string }) {
   return (
     <div style={{ background: C.white, borderRadius: 8, padding: "20px 24px", boxShadow: shadow.elev2, border: `1px solid ${C.borderSubtle}`, display: "flex", alignItems: "flex-start", gap: 16 }}>
       <div style={{ width: 48, height: 48, borderRadius: 8, background: `${color}15`, display: "flex", alignItems: "center", justifyContent: "center" }}>{icon}</div>
       <div>
-        <div style={{ fontSize: 28, fontWeight: 700, color: C.text, letterSpacing: "-0.5px", lineHeight: 1, marginBottom: 4 }}>{value}</div>
+        <div style={{ fontSize: 28, fontWeight: 700, color: C.text, letterSpacing: "-0.005em", lineHeight: 1, marginBottom: 4 }}>{value}</div>
         <div style={{ fontSize: 13, color: C.textSec, fontWeight: 500 }}>{label}</div>
       </div>
     </div>
@@ -198,7 +171,7 @@ export default function SuperAdminElearningPage() {
 
       <main style={{ flex: 1, padding: "32px 40px" }}>
         <div style={{ marginBottom: 24 }}>
-          <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.6px", marginBottom: 4 }}>E-Learning</h1>
+          <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.005em", marginBottom: 4 }}>E-Learning</h1>
           <p style={{ fontSize: 14, color: C.textSec }}>Review and manage e-learning courses</p>
         </div>
 
@@ -250,7 +223,7 @@ export default function SuperAdminElearningPage() {
               <tbody>{filteredCourses.map((course) => (
                 <tr key={course.id} style={{ borderTop: `1px solid ${C.borderSubtle}`, background: course.status === "pending_publish" ? C.warningBg + "30" : "transparent", transition: "background 100ms ease", cursor: "pointer" }} onClick={() => openViewModal(course)} onMouseEnter={(e) => { if (course.status !== "pending_publish") e.currentTarget.style.background = C.canvas; }} onMouseLeave={(e) => { e.currentTarget.style.background = course.status === "pending_publish" ? C.warningBg + "30" : "transparent"; }}>
                   <td style={{ padding: "12px 16px" }}>
-                    <div style={{ fontFamily: "monospace", fontSize: 11, color: C.textMuted, marginBottom: 2 }}>{course.id}</div>
+                    <div style={{ fontFamily: "monospace", fontSize: 12, color: C.textMuted, marginBottom: 2 }}>{course.id}</div>
                     <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{course.title}</div>
                   </td>
                   <td style={{ padding: "12px 16px" }}><div style={{ fontSize: 13, color: C.text }}>{course.coordinatorName}</div></td>
@@ -273,7 +246,7 @@ export default function SuperAdminElearningPage() {
       {selectedCourse && (
         <>
           <div onClick={() => setViewModalOpen(false)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", zIndex: 999 }} />
-          <div style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 600, maxHeight: "90vh", background: C.white, borderRadius: 12, boxShadow: "0 25px 50px rgba(0,0,0,0.25)", zIndex: 1000, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          <div style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 600, maxHeight: "90vh", background: C.white, borderRadius: 8, boxShadow: "0 25px 50px rgba(0,0,0,0.25)", zIndex: 1000, display: "flex", flexDirection: "column", overflow: "hidden" }}>
             <div style={{ padding: "20px 24px", borderBottom: `1px solid ${C.borderSubtle}`, display: "flex", alignItems: "flex-start", justifyContent: "space-between", background: C.canvas }}>
               <div>
                 <span style={{ fontFamily: "monospace", fontSize: 12, color: C.textMuted }}>{selectedCourse.id}</span>
@@ -296,15 +269,15 @@ export default function SuperAdminElearningPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 20 }}>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Category</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Category</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{selectedCourse.category}</div>
                 </div>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Modules</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Modules</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{selectedCourse.modules.length}</div>
                 </div>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Pass Threshold</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Pass Threshold</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{selectedCourse.passThreshold}%</div>
                 </div>
               </div>
@@ -312,18 +285,18 @@ export default function SuperAdminElearningPage() {
               {selectedCourse.status === "published" && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
                   <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                    <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Enrolled</div>
+                    <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Enrolled</div>
                     <div style={{ fontSize: 20, fontWeight: 700, color: C.text }}>{selectedCourse.enrolledCount}</div>
                   </div>
                   <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                    <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Completed</div>
+                    <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Completed</div>
                     <div style={{ fontSize: 20, fontWeight: 700, color: C.successText }}>{selectedCourse.completedCount}</div>
                   </div>
                 </div>
               )}
 
               <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Created</div>
+                <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Created</div>
                 <div style={{ fontSize: 14, color: C.text }}>{selectedCourse.createdAt}</div>
                 {selectedCourse.requestedPublishAt && <div style={{ fontSize: 12, color: C.warningText, marginTop: 4 }}>Publish requested: {selectedCourse.requestedPublishAt}</div>}
               </div>

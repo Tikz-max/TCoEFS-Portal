@@ -5,25 +5,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock3, Filter, Layers, MapPin, Sprout, Users, Wallet } from "lucide-react";
 import type { PublicTrainingListItem } from "@/features/training/catalogue";
-
-const C = {
-  dark: "#1A3A1A",
-  darkest: "#0F2210",
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-} as const;
+import { C } from "@/lib/theme";
 
 const trainingImages = {
   foodProcessing: "/images/training/food-processing.jpg",
@@ -141,7 +123,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         }
         .tr-panel {
           border: 1px solid ${C.borderSubtle};
-          border-radius: 14px;
+          border-radius: 8px;
           background: ${C.white};
         }
         .tr-filter-panel {
@@ -153,10 +135,10 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         .tr-filter-btn {
           width: 100%;
           border: 1px solid ${C.border};
-          border-radius: 10px;
+          border-radius: 8px;
           background: ${C.white};
           color: ${C.textSec};
-          font-size: 12.5px;
+          font-size: 13px;
           text-align: left;
           padding: 9px 10px;
           cursor: pointer;
@@ -176,18 +158,18 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
           min-width: 0;
           overflow: hidden;
           border: 1px solid ${C.borderSubtle};
-          border-radius: 22px;
+          border-radius: 8px;
           background: ${C.white};
           color: inherit;
           text-decoration: none;
-          box-shadow: 0 14px 34px rgba(45,90,45,0.08);
+          box-shadow: 0 14px 34px rgba(12,42,28,0.08);
           display: grid;
           transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
         }
         .tr-card:hover {
           transform: translateY(-2px);
           border-color: ${C.border};
-          box-shadow: 0 20px 46px rgba(45,90,45,0.13);
+          box-shadow: 0 20px 46px rgba(12,42,28,0.13);
         }
         .tr-card:focus-visible {
           outline: 2px solid ${C.primary};
@@ -203,7 +185,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
           content: "";
           position: absolute;
           inset: 0;
-          background: linear-gradient(180deg, rgba(15,34,16,0.04), rgba(15,34,16,0.68));
+          background: linear-gradient(180deg, rgba(8,32,21,0.04), rgba(8,32,21,0.68));
         }
         .tr-card__badge-row {
           position: absolute;
@@ -221,7 +203,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
           align-items: center;
           border-radius: 999px;
           padding: 0 10px;
-          font-size: 10.5px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: 0.06em;
           text-transform: uppercase;
@@ -229,7 +211,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         }
         .tr-topic-pill {
           color: ${C.white};
-          background: rgba(15,34,16,0.56);
+          background: rgba(8,32,21,0.56);
           border: 1px solid rgba(255,255,255,0.16);
         }
         .tr-status-pill {
@@ -248,7 +230,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         .tr-card__mark {
           width: 40px;
           height: 40px;
-          border-radius: 14px;
+          border-radius: 8px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -270,7 +252,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         .tr-card__detail {
           margin-top: 7px;
           color: ${C.textSec};
-          font-size: 12.5px;
+          font-size: 13px;
           line-height: 1.6;
         }
         .tr-meta-grid {
@@ -283,7 +265,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
           display: flex;
           align-items: flex-start;
           gap: 8px;
-          border-radius: 14px;
+          border-radius: 8px;
           background: ${C.canvas};
           padding: 10px;
           color: ${C.textSec};
@@ -293,7 +275,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         .tr-meta-icon {
           width: 28px;
           height: 28px;
-          border-radius: 10px;
+          border-radius: 8px;
           background: ${C.white};
           color: ${C.primary};
           display: inline-flex;
@@ -304,7 +286,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         .tr-meta-label {
           display: block;
           margin-bottom: 2px;
-          font-size: 9.5px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: 0.07em;
           text-transform: uppercase;
@@ -313,12 +295,12 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         .tr-meta-item strong {
           display: block;
           color: ${C.textSec};
-          font-size: 12.5px;
+          font-size: 13px;
           font-weight: 650;
         }
         .tr-card__cta {
           height: 42px;
-          border-radius: 13px;
+          border-radius: 8px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -356,17 +338,17 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
         <section
           style={{
             marginTop: 22,
-            borderRadius: 20,
+            borderRadius: 8,
             border: `1px solid rgba(255,255,255,0.1)`,
-            background: `linear-gradient(145deg, ${C.dark} 0%, ${C.darkest} 58%, #1f3e1f 100%)`,
+            background: `linear-gradient(145deg, ${C.dark} 0%, ${C.darkest} 58%, #0d4a2d 100%)`,
             color: "rgba(255,255,255,0.92)",
             padding: "32px 26px",
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", opacity: 0.58, marginBottom: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", opacity: 0.58, marginBottom: 10 }}>
             Professional Training Catalogue
           </div>
-          <h1 style={{ margin: 0, fontSize: 40, letterSpacing: "-1px", lineHeight: 1.08 }}>
+          <h1 style={{ margin: 0, fontSize: 40, letterSpacing: "-0.005em", lineHeight: 1.08 }}>
             Short courses with practical field outcomes.
           </h1>
           <p style={{ margin: "12px 0 0", maxWidth: 760, fontSize: 15.5, lineHeight: 1.7, color: "rgba(255,255,255,0.72)" }}>
@@ -382,7 +364,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, marginBottom: 7 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, marginBottom: 7 }}>
                 Category
               </div>
               <div className="tr-filter-group" style={{ display: "grid", gap: 7 }}>
@@ -395,7 +377,7 @@ export function PublicTrainingCatalogue({ rows }: { rows: PublicTrainingListItem
             </div>
 
             <div>
-              <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, marginBottom: 7 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, marginBottom: 7 }}>
                 Mode
               </div>
               <div className="tr-filter-group" style={{ display: "grid", gap: 7 }}>

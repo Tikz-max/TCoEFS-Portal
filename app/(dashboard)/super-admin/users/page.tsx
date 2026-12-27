@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -57,34 +58,6 @@ interface User {
   lastActive?: string;
   createdAt: string;
 }
-
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  dangerBg: "#FEE2E2",
-  dangerText: "#991B1B",
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev1: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12), 0 8px 16px rgba(45,90,45,0.08)",
-  drawer: "inset 0 4px 0 rgba(255,255,255,0.85), 0 20px 40px rgba(45,90,45,0.2), 0 40px 60px rgba(45,90,45,0.1)",
-};
 
 /* ============================================================================
    MOCK DATA (Replace with API calls)
@@ -130,7 +103,7 @@ const getRoleBadge = (role: UserRole) => {
     elearning_manager: { bg: C.infoBg, color: C.infoText },
     admissions_officer: { bg: C.whisper, color: C.primary },
     payment_verifier: { bg: C.warningBg, color: C.warningText },
-    super_admin: { bg: "#EDE9FE", color: "#5B21B6" },
+    super_admin: { bg: "#ece8f5", color: "#4b3b78" },
   };
   const labels: Record<UserRole, string> = {
     applicant: "Applicant",
@@ -142,7 +115,7 @@ const getRoleBadge = (role: UserRole) => {
   };
   const style = colors[role];
   return (
-    <span style={{ display: "inline-block", padding: "3px 8px", borderRadius: 6, background: style.bg, color: style.color, fontSize: 11, fontWeight: 600 }}>
+    <span style={{ display: "inline-block", padding: "3px 8px", borderRadius: 6, background: style.bg, color: style.color, fontSize: 12, fontWeight: 600 }}>
       {labels[role]}
     </span>
   );
@@ -230,7 +203,7 @@ export default function UserManagementPage() {
         {/* Header */}
         <div style={{ marginBottom: 24, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.6px", marginBottom: 4 }}>
+            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.005em", marginBottom: 4 }}>
               User Management
             </h1>
             <p style={{ fontSize: 14, color: C.textSec }}>Manage all portal users and roles</p>
@@ -240,9 +213,9 @@ export default function UserManagementPage() {
             style={{
               height: 40,
               padding: "0 16px",
-              borderRadius: 6,
+              borderRadius: 999,
               border: "none",
-              background: `linear-gradient(180deg, ${C.medium}, ${C.primary})`,
+              background: C.primary,
               color: C.white,
               fontSize: 13,
               fontWeight: 700,
@@ -281,7 +254,7 @@ export default function UserManagementPage() {
               {tab.label}
               <span style={{
                 padding: "2px 8px",
-                borderRadius: 10,
+                borderRadius: 8,
                 background: activeTab === tab.key ? C.whisper : C.canvas,
                 color: activeTab === tab.key ? C.primary : C.textMuted,
                 fontSize: 12,
@@ -323,11 +296,11 @@ export default function UserManagementPage() {
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: C.canvas }}>
-                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>User</th>
-                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>Role</th>
-                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>Status</th>
-                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>Last Active</th>
-                  <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, width: 140 }}>Actions</th>
+                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>User</th>
+                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>Role</th>
+                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>Status</th>
+                  <th style={{ padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>Last Active</th>
+                  <th style={{ padding: "10px 16px", textAlign: "center", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted, width: 140 }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -346,7 +319,7 @@ export default function UserManagementPage() {
                     </td>
                     <td style={{ padding: "12px 16px" }}>{getRoleBadge(user.role)}</td>
                     <td style={{ padding: "12px 16px" }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 6, background: user.status === "active" ? C.successBg : C.canvas, color: user.status === "active" ? C.successText : C.textMuted, fontSize: 11, fontWeight: 600 }}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 6, background: user.status === "active" ? C.successBg : C.canvas, color: user.status === "active" ? C.successText : C.textMuted, fontSize: 12, fontWeight: 600 }}>
                         {user.status === "active" && <div style={{ width: 6, height: 6, borderRadius: "50%", background: C.successText }} />}
                         {user.status === "active" ? "Active" : "Inactive"}
                       </span>

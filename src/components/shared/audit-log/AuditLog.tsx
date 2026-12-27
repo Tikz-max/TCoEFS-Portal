@@ -137,7 +137,7 @@ function PaymentModal({
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(15,34,16,0.52)",
+        background: "rgba(8,32,21,0.52)",
         backdropFilter: "blur(3px)",
         display: "flex",
         alignItems: "center",
@@ -156,7 +156,7 @@ function PaymentModal({
           borderRadius: "var(--radius-lg)",
           width: "100%",
           maxWidth: 360,
-          boxShadow: "0 16px 48px rgba(15,34,16,0.32)",
+          boxShadow: "0 16px 48px rgba(8,32,21,0.32)",
           overflow: "hidden",
         }}
         onClick={(e) => e.stopPropagation()}
@@ -179,7 +179,7 @@ function PaymentModal({
                 height: 36,
                 borderRadius: "50%",
                 background:
-                  "linear-gradient(135deg, var(--green-medium), var(--green-primary))",
+                  "var(--green-primary)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -205,7 +205,7 @@ function PaymentModal({
               </div>
               <div
                 style={{
-                  fontSize: 10,
+                  fontSize: 12,
                   color: "var(--text-muted)",
                   marginTop: 1,
                   maxWidth: 180,
@@ -256,7 +256,7 @@ function PaymentModal({
         >
           <div
             style={{
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: 700,
               letterSpacing: "0.6px",
               textTransform: "uppercase" as const,
@@ -500,7 +500,7 @@ function EntryRow({
       onMouseEnter={(e) => {
         if (isClickable) {
           e.currentTarget.style.background =
-            "var(--status-success-bg, #F0F7F0)";
+            "var(--status-success-bg, #eaf4ee)";
         }
       }}
       onMouseLeave={(e) => {
@@ -521,7 +521,7 @@ function EntryRow({
           <span className="audit-log__actor">{entry.actor}</span>
           <span
             aria-hidden="true"
-            style={{ color: "var(--border-default)", fontSize: 10 }}
+            style={{ color: "var(--border-default)", fontSize: 12 }}
           >
             ·
           </span>
@@ -549,7 +549,7 @@ function EntryRow({
         <div
           aria-hidden="true"
           style={{
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 600,
             letterSpacing: "0.4px",
             textTransform: "uppercase" as const,
@@ -564,10 +564,10 @@ function EntryRow({
             style={{
               height: 22,
               padding: "0 8px",
-              background: "var(--status-success-bg, #F0F7F0)",
+              background: "var(--status-success-bg, #eaf4ee)",
               border: "1px solid var(--green-light)",
               borderRadius: "var(--radius-sm)",
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: 600,
               color: "var(--green-primary)",
               display: "flex",
@@ -613,7 +613,7 @@ function Legend() {
           />
           <span
             style={{
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: 500,
               color: "var(--text-muted)",
               letterSpacing: "0.3px",
@@ -673,7 +673,7 @@ export function AuditLog({
                 fontWeight: 700,
                 color: "var(--text-primary)",
                 margin: 0,
-                letterSpacing: "-0.1px",
+                letterSpacing: "-0.005em",
               }}
             >
               {title}
@@ -681,7 +681,7 @@ export function AuditLog({
             {!loading && (
               <span
                 style={{
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   color: "var(--text-muted)",
                   background: "var(--bg-surface-dark)",
@@ -745,7 +745,7 @@ export function AuditLog({
             }}
           >
             {truncated && (
-              <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
+              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
                 Showing {displayed.length} of {entries.length} events
               </span>
             )}

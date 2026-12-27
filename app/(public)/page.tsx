@@ -1,402 +1,274 @@
-
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, GraduationCap, Microscope, Shield, Users } from "lucide-react";
-import { Navbar } from "@/components/layout/navbar/Navbar";
-import heroImage from "../../portal_images/founder_holding_soil.jpeg";
+import { ArrowRight, BadgeCheck, FileCheck2, Receipt, Save } from "lucide-react";
+import { VerifyForm } from "@/components/site/VerifyForm";
+import { CapsTitle, PhotoCard, PillLink, Tag } from "@/components/site/ui";
+import { getPublicPostgraduateCatalogue } from "@/features/postgraduate/catalogue";
+import { getPublicTrainingCatalogue } from "@/features/training/catalogue";
+import { upcoming } from "@/lib/dates";
+import { coursePhoto, programmePhoto } from "@/lib/photos";
 
-const C = {
-  darkest: "#0F2210",
-  dark: "#1A3A1A",
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  light: "#56985E",
-  pale: "#A8D4A8",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-} as const;
+export const revalidate = 300;
 
-const pathways = [
+const paths = [
   {
-    title: "Postgraduate Programmes",
+    title: "Postgraduate study",
+    text: "Read what each programme covers and requires, then apply online and follow your application to a decision.",
     href: "/postgraduate",
-    icon: <GraduationCap size={16} />,
-    label: "Admissions",
-    status: "Applications Open",
-    deadline: "30 Sep 2026",
-    metric: "10+ MSc tracks",
-    detail: "MSc pathways in Food Science, Agriculture, Environment, and Economics.",
+    cta: "See programmes",
+    image: "/images/field/lab-microscope.webp",
+    alt: "A trainee looking into a microscope",
+    focus: "35% 50%",
   },
   {
-    title: "Professional Training",
+    title: "Training",
+    text: "Practical short courses for farmers, students and professionals. Register, pay and collect your materials here.",
     href: "/training",
-    icon: <Users size={16} />,
-    label: "Cohorts",
-    status: "March Intake",
-    deadline: "Limited Seats",
-    metric: "Field cohorts",
-    detail: "Field-ready short courses for extension workers, farmers, and agribusiness teams.",
+    cta: "See courses",
+    image: "/images/field/postharvest-sorting.webp",
+    alt: "Participants sorting tomatoes and peppers on a training table",
+    focus: "60% 60%",
   },
   {
-    title: "E-Learning",
+    title: "E-learning",
+    text: "Online courses you take at your own pace, with quizzes along the way and a certificate at the end.",
     href: "/elearning",
-    icon: <BookOpen size={16} />,
-    label: "Digital Learning",
-    status: "Always Available",
-    deadline: "Self-Paced",
-    metric: "Certificates",
-    detail: "Structured online modules with certificate pathways and progress tracking.",
-  },
-  {
-    title: "Research & Innovation",
-    href: "/postgraduate",
-    icon: <Microscope size={16} />,
-    label: "Research",
-    status: "Ongoing",
-    deadline: "Year-Round",
-    metric: "Food systems",
-    detail: "Applied research focus on food systems resilience across Nigeria.",
+    cta: "See online courses",
+    image: "/images/field/classroom.webp",
+    alt: "A class following a presentation in the Centre's training room",
+    focus: "50% 60%",
   },
 ];
 
-export default function HomePage() {
+const steps = [
+  { title: "Choose a programme", text: "Create an account and pick the programme you want." },
+  { title: "Give your details", text: "Your name, phone number and personal statement." },
+  { title: "Upload documents", text: "Transcript, degree certificate, NYSC certificate, passport photo and two referees' letters." },
+  { title: "Pay the application fee", text: "Transfer to the University account shown and upload the receipt." },
+  { title: "Submit", text: "Check everything, send it, and watch for the decision on your dashboard." },
+];
+
+const benefits = [
+  { icon: Save, title: "Save and come back", text: "Your application is kept as you go. Sign in later and carry on where you stopped." },
+  { icon: FileCheck2, title: "See what is missing", text: "A checklist shows which documents are in and which are still needed." },
+  { icon: Receipt, title: "Follow your payment", text: "Upload a receipt and see when it has been checked and approved." },
+  { icon: BadgeCheck, title: "Keep your certificates", text: "Certificates stay in your account, each with a number anyone can verify." },
+];
+
+/** The home page must open even when the course list cannot be read. */
+async function firstThree<T>(load: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return (await load()).slice(0, 3);
+  } catch (error) {
+    console.error("Home page list could not be loaded:", error);
+    return [];
+  }
+}
+
+export default async function HomePage() {
+  const [programmes, trainings] = await Promise.all([
+    firstThree(getPublicPostgraduateCatalogue),
+    firstThree(async () => (await getPublicTrainingCatalogue()).filter((t) => t.status === "Open")),
+  ]);
+
   return (
-    <div style={{ minHeight: "100dvh", background: C.canvas, fontFamily: "var(--font-sans)" }}>
-      <style>{`
-        .home-shell {
-          width: min(1220px, calc(100% - 56px));
-          margin: 0 auto;
-        }
-        .home-hero {
-          margin-top: 26px;
-          border-radius: 30px;
-          overflow: hidden;
-          display: grid;
-          grid-template-columns: 1.05fr 0.95fr;
-          border: 1px solid rgba(216,228,216,0.85);
-          box-shadow: 0 22px 70px rgba(45,90,45,0.12);
-          background: ${C.white};
-        }
-        .home-hero-copy {
-          padding: 54px 52px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          border-right: 1px solid ${C.borderSubtle};
-          position: relative;
-          z-index: 2;
-        }
-        .home-hero-image {
-          min-height: 440px;
-          background-size: cover;
-          background-position: center;
-          position: relative;
-        }
-        .home-hero-image::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, rgba(15,34,16,0.06), rgba(15,34,16,0.52));
-        }
-        .home-hero-title {
-          margin: 0;
-          font-size: clamp(34px, 5vw, 52px);
-          line-height: 1.02;
-          letter-spacing: -0.03em;
-          color: ${C.text};
-          text-wrap: balance;
-        }
-        .pathways-panel {
-          margin-top: 34px;
-          border-radius: 24px;
-          border: 1px solid ${C.borderSubtle};
-          background: linear-gradient(180deg, ${C.white}, rgba(255,255,255,0.76));
-          box-shadow: 0 16px 44px rgba(45,90,45,0.1);
-          overflow: hidden;
-        }
-        .pathways-grid {
-          display: grid;
-          grid-template-columns: 1.15fr 0.85fr;
-          gap: 14px;
-          padding: 18px;
-        }
-        .pathway-card {
-          text-decoration: none;
-          border-radius: 18px;
-          padding: 18px;
-          min-height: 176px;
-          background: ${C.white};
-          border: 1px solid ${C.borderSubtle};
-          box-shadow: 0 10px 24px rgba(45,90,45,0.07);
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          gap: 18px;
-          transition: box-shadow 180ms ease-out, transform 180ms ease-out, background 160ms ease-out;
-        }
-        .pathway-card:first-child {
-          min-height: 214px;
-          background: radial-gradient(circle at 90% 8%, rgba(168,212,168,0.28), transparent 34%), ${C.white};
-        }
-        .pathway-card:hover {
-          background: ${C.whisper};
-          box-shadow: 0 18px 40px rgba(45,90,45,0.12);
-          transform: translateY(-2px);
-        }
-        .pathway-card:focus-visible {
-          outline: 2px solid ${C.primary};
-          outline-offset: 3px;
-        }
-        .pathway-card__top {
-          display: flex;
-          gap: 12px;
-          align-items: flex-start;
-        }
-        .pathway-card__icon {
-          width: 40px;
-          height: 40px;
-          border-radius: 12px;
-          background: ${C.whisper};
-          color: ${C.primary};
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        .pathway-card__label {
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: ${C.textMuted};
-        }
-        .pathway-card__title {
-          margin-top: 5px;
-          font-size: 19px;
-          font-weight: 800;
-          color: ${C.text};
-          letter-spacing: -0.02em;
-        }
-        .pathway-card__detail {
-          margin-top: 8px;
-          font-size: 13px;
-          color: ${C.textSec};
-          line-height: 1.6;
-        }
-        .pathway-card__meta {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          flex-wrap: wrap;
-        }
-        .pathway-chip {
-          border-radius: 999px;
-          padding: 6px 10px;
-          font-size: 11px;
-          font-weight: 800;
-          color: ${C.primary};
-          background: ${C.whisper};
-        }
-        .pathway-deadline {
-          font-size: 12px;
-          color: ${C.textSec};
-        }
-        .pathway-arrow {
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          background: ${C.canvas};
-          color: ${C.primary};
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          transition: transform 160ms ease-out, background 160ms ease-out;
-        }
-        .pathway-card:hover .pathway-arrow {
-          transform: translateX(3px);
-          background: ${C.white};
-        }
-        .proof-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 14px;
-        }
-        .proof-card {
-          border: 1px solid ${C.borderSubtle};
-          border-radius: 14px;
-          background: ${C.white};
-          padding: 16px;
-        }
-        @media (max-width: 980px) {
-          .home-shell { width: calc(100% - 30px); }
-          .home-hero { grid-template-columns: 1fr; }
-          .home-hero-copy { border-right: none; border-bottom: 1px solid ${C.borderSubtle}; padding: 34px 24px; }
-          .home-hero-image { min-height: 220px; }
-          .pathways-grid { grid-template-columns: 1fr; }
-          .proof-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 640px) {
-          .home-shell { width: calc(100% - 24px); }
-          .home-hero {
-            margin-top: 16px;
-            border-radius: 22px;
-            position: relative;
-            min-height: 60dvh;
-            align-items: stretch;
-          }
-          .home-hero-copy {
-            position: absolute;
-            inset: 0;
-            padding: 24px 18px;
-            border-right: none;
-            border-bottom: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            z-index: 3;
-            color: ${C.white};
-          }
-          .home-hero-copy > div:first-child {
-            max-width: 92%;
-          }
-          .home-hero-title {
-            font-size: clamp(31px, 9vw, 38px);
-            line-height: 1.06;
-            color: ${C.white};
-          }
-          .home-hero-break { display: none; }
-          .home-hero-image {
-            min-height: 60dvh;
-          }
-          .home-hero-image::after {
-            background: linear-gradient(180deg, rgba(0,0,0,0.3), rgba(0,0,0,0.52));
-          }
-          .home-hero-eyebrow-line {
-            background: rgba(255,255,255,0.7) !important;
-          }
-          .home-hero-eyebrow-text {
-            color: rgba(255,255,255,0.95) !important;
-          }
-          .home-hero-subtext {
-            color: rgba(255,255,255,0.88) !important;
-            max-width: 560px !important;
-          }
-          .home-hero-actions { display: grid !important; grid-template-columns: 1fr; }
-          .home-hero-actions a { width: 100%; justify-content: center; }
-          .home-hero-actions a:last-child {
-            border-color: rgba(255,255,255,0.5) !important;
-            color: ${C.white} !important;
-            background: rgba(255,255,255,0.08) !important;
-          }
-          .pathways-panel { margin-top: 22px; border-radius: 20px; }
-          .pathways-grid { padding: 12px; gap: 12px; }
-          .pathway-card { min-height: auto; padding: 16px; border-radius: 16px; }
-          .pathway-card:first-child { min-height: auto; }
-          .proof-grid { grid-template-columns: 1fr; }
-        }
-      `}</style>
-
-      <Navbar activePage="home" />
-
-      <main className="home-shell">
-        <section className="home-hero">
-          <div className="home-hero-copy">
-            <div>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 18 }}>
-                <div className="home-hero-eyebrow-line" style={{ width: 24, height: 1, background: C.primary }} />
-                <span className="home-hero-eyebrow-text" style={{ fontSize: 11, fontWeight: 700, color: C.primary, letterSpacing: "1px", textTransform: "uppercase" }}>
-                  TETFund Centre of Excellence in Food Security
-                </span>
+    <>
+      <section className="bg-white pt-4 sm:pt-6">
+        <div className="shell">
+          <div className="relative isolate overflow-hidden rounded-[8px] bg-forest text-white">
+            <Image
+              src="/images/field/training-group.webp"
+              alt="Trainees and staff outside the University of Jos training building"
+              fill
+              priority
+              sizes="(min-width: 1344px) 1248px, 100vw"
+              className="-z-10 object-cover"
+              style={{ objectPosition: "50% 70%" }}
+            />
+            <div className="flex min-h-[clamp(30rem,calc(100svh-13rem),42rem)] flex-col justify-end pt-28">
+              <div className="on-photo on-photo-wide px-6 pb-10 sm:px-10 sm:pb-12 lg:px-14 lg:pb-14">
+                <h1 className="max-w-3xl text-balance text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-[1.1] tracking-[-0.01em]">
+                  Study, train and learn with the Centre
+                </h1>
+                <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-white/85 sm:text-[1.25rem]">
+                  One account for postgraduate applications, short courses and online learning in food security at the University of Jos.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <PillLink href="/postgraduate" variant="white">
+                    Apply for a programme
+                  </PillLink>
+                  <PillLink href="/login" variant="outlineWhite">
+                    Sign in
+                  </PillLink>
+                </div>
               </div>
-              <h1 className="home-hero-title">
-                Institutional learning,
-                <br className="home-hero-break" />
-                admissions, and training.
-              </h1>
-              <p className="home-hero-subtext" style={{ margin: "18px 0 0", maxWidth: 560, color: C.textSec, lineHeight: 1.75, fontSize: 16 }}>
-                The TCoEFS Portal is the official gateway for postgraduate applications, professional training enrolment, and e-learning access at the University of Jos.
-              </p>
-            </div>
-
-            <div className="home-hero-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 26 }}>
-              <Link href="/postgraduate" style={{ height: 48, padding: "0 20px", borderRadius: 10, border: "none", background: `linear-gradient(180deg, ${C.medium}, ${C.primary})`, color: C.white, textDecoration: "none", fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 8 }}>
-                Start Application
-                <ArrowRight size={15} />
-              </Link>
-              <Link href="/training" style={{ height: 48, padding: "0 20px", borderRadius: 10, border: `1.5px solid ${C.border}`, background: "transparent", color: C.text, textDecoration: "none", fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center" }}>
-                Explore Training
-              </Link>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="home-hero-image" style={{ backgroundImage: `url(${heroImage.src})` }} aria-hidden="true" />
+      <section aria-labelledby="paths" className="py-16 sm:py-20">
+        <div className="shell">
+          <h2 id="paths" className="title-caps text-forest">
+            <CapsTitle text="What would you *like to do?*" />
+          </h2>
+          <ul className="mt-8 grid gap-4 lg:grid-cols-3">
+            {paths.map((p) => (
+              <li key={p.href} className="group relative isolate flex min-h-[23rem] flex-col justify-end overflow-hidden rounded-[8px] bg-forest text-white sm:min-h-[25rem]">
+                <Image
+                  src={p.image}
+                  alt={p.alt}
+                  fill
+                  sizes="(min-width:1024px) 420px, 100vw"
+                  className="-z-10 object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                  style={{ objectPosition: p.focus }}
+                />
+                <div className="on-photo p-6 sm:p-7">
+                  <h3 className="text-[1.5rem] font-bold leading-tight">
+                    <Link href={p.href} className="after:absolute after:inset-0">
+                      {p.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-white/85">{p.text}</p>
+                  <span aria-hidden="true" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[0.9375rem] font-bold text-leaf">
+                    {p.cta} <ArrowRight className="size-4" />
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="how" className="bg-mist py-16 sm:py-20">
+        <div className="shell">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <h2 id="how" className="title-caps text-forest">
+              <CapsTitle text="How to *apply for a programme*" />
+            </h2>
+            <Link href="/help" className="link-rule self-start text-[0.9375rem] text-leaf md:self-auto">
+              Read the full guide
+            </Link>
+          </div>
+          <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
+            {steps.map((s, i) => (
+              <li key={s.title} className="border-t-[3px] border-pine pt-4">
+                <span className="text-[1.75rem] font-bold leading-none text-pine">{i + 1}</span>
+                <h3 className="mt-3 text-[1.0625rem] font-bold leading-snug text-forest">{s.title}</h3>
+                <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-stone">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {programmes.length > 0 && (
+        <section aria-labelledby="programmes" className="py-16 sm:py-20">
+          <div className="shell">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <h2 id="programmes" className="title-caps text-forest">
+                <CapsTitle text="Postgraduate *programmes*" />
+              </h2>
+              <Link href="/postgraduate" className="link-rule self-start text-[0.9375rem] text-leaf md:self-auto">
+                All programmes
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {programmes.map((p) => (
+                <PhotoCard
+                  key={p.slug}
+                  href={`/postgraduate/${p.slug}`}
+                  image={programmePhoto(p.title)}
+                  kicker={p.code}
+                  title={p.title}
+                  facts={[
+                    { label: "Study", value: p.mode.split(";")[0] },
+                    { label: "Apply by", value: upcoming(p.deadline) },
+                  ]}
+                  cta="View programme"
+                />
+              ))}
+            </ul>
+          </div>
         </section>
+      )}
 
-        <section className="pathways-panel">
-          <div style={{ padding: "18px 18px 14px", borderBottom: `1px solid ${C.borderSubtle}` }}>
-            <h2 style={{ margin: 0, fontSize: 20, color: C.text, letterSpacing: "-0.3px" }}>Pathways</h2>
-            <p style={{ margin: "6px 0 0", fontSize: 13, color: C.textSec, lineHeight: 1.6 }}>
-              Choose the pathway that matches your objective and timeline.
+      {trainings.length > 0 && (
+        <section aria-labelledby="trainings" className="pb-16 sm:pb-20">
+          <div className="shell">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <h2 id="trainings" className="title-caps text-forest">
+                <CapsTitle text="Training *open now*" />
+              </h2>
+              <Link href="/training" className="link-rule self-start text-[0.9375rem] text-leaf md:self-auto">
+                All training
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {trainings.map((t) => (
+                <PhotoCard
+                  key={t.slug}
+                  href={`/training/${t.slug}`}
+                  image={coursePhoto(`${t.title} ${t.category}`)}
+                  kicker={t.category}
+                  title={t.title}
+                  tag={<Tag>{t.status}</Tag>}
+                  facts={[
+                    { label: "Dates", value: upcoming(t.dates) },
+                    { label: "Fee", value: t.fee },
+                  ]}
+                  cta="View course"
+                />
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="account" className="bg-forest text-white">
+        <div className="shell grid gap-10 py-16 sm:py-20 lg:grid-cols-12 lg:items-center">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] lg:col-span-5 lg:aspect-[4/5]">
+            <Image src="/images/field/workshop-certificate.webp" alt="A participant receiving a certificate at the close of a workshop" fill sizes="(min-width:1024px) 500px, 100vw" className="object-cover" style={{ objectPosition: "35% 30%" }} />
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <h2 id="account" className="title-caps">
+              <CapsTitle text="Everything *in one account*" />
+            </h2>
+            <ul className="mt-8 space-y-6">
+              {benefits.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10">
+                    <Icon aria-hidden="true" className="size-5 text-lime" />
+                  </span>
+                  <div>
+                    <h3 className="text-[1.0625rem] font-bold">{title}</h3>
+                    <p className="mt-0.5 leading-relaxed text-white/75">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <PillLink href="/register" variant="white" className="mt-9">
+              Create your account
+            </PillLink>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="verify" className="py-16 sm:py-20">
+        <div className="shell grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <h2 id="verify" className="title-caps text-forest">
+              <CapsTitle text="Verify *a certificate*" />
+            </h2>
+            <p className="mt-3 max-w-lg text-[1.0625rem] leading-relaxed text-stone">
+              Employers and institutions can confirm a TCoEFS certificate here, using the number printed on it.
             </p>
           </div>
-          <div className="pathways-grid">
-            {pathways.map((item) => (
-              <Link key={item.title} href={item.href} className="pathway-card">
-                <div className="pathway-card__top">
-                  <div className="pathway-card__icon">
-                  {item.icon}
-                  </div>
-                  <div>
-                    <div className="pathway-card__label">{item.label}</div>
-                    <div className="pathway-card__title">{item.title}</div>
-                    <div className="pathway-card__detail">{item.detail}</div>
-                  </div>
-                </div>
-                <div className="pathway-card__meta">
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                    <span className="pathway-chip">{item.status}</span>
-                    <span className="pathway-deadline">{item.metric} · {item.deadline}</span>
-                  </div>
-                  <span className="pathway-arrow"><ArrowRight size={15} /></span>
-                </div>
-              </Link>
-            ))}
+          <div className="lg:col-span-6">
+            <VerifyForm />
           </div>
-        </section>
-
-        <section style={{ marginTop: 28, marginBottom: 40 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <h3 style={{ margin: 0, fontSize: 18, color: C.text }}>Institutional Signals</h3>
-            <div style={{ fontSize: 12, color: C.textMuted }}>University of Jos · TETFund CoE</div>
-          </div>
-          <div className="proof-grid">
-            {[
-              { title: "Programmes", value: "10+ MSc tracks", note: "Food systems and agricultural science" },
-              { title: "Training", value: "Open cohorts", note: "Hands-on professional courses" },
-              { title: "E-Learning", value: "Certificate pathways", note: "Self-paced and instructor-led" },
-              { title: "Support", value: "Admissions helpdesk", note: "Application and payment guidance" },
-            ].map((block) => (
-              <div key={block.title} className="proof-card">
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted }}>{block.title}</div>
-                <div style={{ marginTop: 8, fontSize: 22, fontWeight: 800, letterSpacing: "-0.5px", color: C.text }}>{block.value}</div>
-                <div style={{ marginTop: 4, fontSize: 12.5, color: C.textSec, lineHeight: 1.5 }}>{block.note}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <div style={{ marginBottom: 32, display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: C.textMuted }}>
-          <Shield size={12} />
-          TETFund Centre of Excellence in Food Security · University of Jos
         </div>
-      </main>
-    </div>
+      </section>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { adminClient as rawAdminClient } from "@/lib/supabase/admin";
+import { userEmails } from "@/lib/supabase/user-emails";
 import { sendEmailWithResend } from "@/lib/email/resend";
 import { buildCertificateIssuedEmail } from "@/lib/email/elearning-templates";
 import type { Database } from "@/types/database.types";
@@ -227,6 +228,50 @@ export async function issueCertificateIfEligible(input: {
   };
 }
 
+/** Issues the certificate for a confirmed place on a training course that has finished. */
+export async function issueTrainingCertificate(registrationId: string) {
+  const context = await getCurrentUserContext();
+  if (!["admin", "super_admin", "training_coordinator"].includes(context.role)) throw new Error("FORBIDDEN");
+
+  const { data: place, error } = await adminClient
+    .from("training_applications")
+    .select("user_id,training_id,status")
+    .eq("id", registrationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!place) throw new Error("Registration not found.");
+
+  const [{ data: course }, { data: existing }, { data: profile }] = await Promise.all([
+    adminClient.from("training_programs").select("title,status").eq("id", place.training_id).maybeSingle(),
+    adminClient.from("certificates").select("id").eq("user_id", place.user_id).eq("course_id", place.training_id).maybeSingle(),
+    adminClient.from("profiles").select("first_name,last_name").eq("user_id", place.user_id).maybeSingle(),
+  ]);
+  if (existing) return;
+  if (place.status !== "approved" || course?.status !== "completed") {
+    throw new Error("Certificates are for confirmed places on a completed course.");
+  }
+
+  const { data: certificate, error: insertError } = await adminClient
+    .from("certificates")
+    .insert({ user_id: place.user_id, course_id: place.training_id })
+    .select("id,certificate_number,issued_at")
+    .single();
+  if (insertError || !certificate) throw new Error(insertError?.message || "The certificate could not be issued.");
+
+  const email = (await userEmails([place.user_id])).get(place.user_id);
+  if (!email) return;
+  await sendEmailWithResend({
+    to: email,
+    ...buildCertificateIssuedEmail({
+      recipientName: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim() || "Participant",
+      recipientEmail: email,
+      courseTitle: course.title,
+      certificateNumber: certificate.certificate_number,
+      issuedAt: new Date(certificate.issued_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+    }),
+  });
+}
+
 export async function generateCertificateAsSuperAdmin(input: {
   userId: string;
   courseId: string;
@@ -307,12 +352,13 @@ export async function listOwnCertificates() {
     return [];
   }
 
-  const { data: courses } = await adminClient
-    .from("elearning_courses")
-    .select("id,title")
-    .in("id", courseIds);
+  // A certificate can belong to an online course or to a training programme.
+  const [{ data: courses }, { data: trainings }] = await Promise.all([
+    adminClient.from("elearning_courses").select("id,title").in("id", courseIds),
+    adminClient.from("training_programs").select("id,title").in("id", courseIds),
+  ]);
 
-  const titleById = new Map((courses || []).map((row: any) => [row.id as string, row.title as string]));
+  const titleById = new Map([...(courses || []), ...(trainings || [])].map((row: any) => [row.id as string, row.title as string]));
 
   return rows.map((row) => ({
     ...row,
@@ -351,11 +397,22 @@ export async function verifyCertificate(certificateNumber: string): Promise<{
       .maybeSingle(),
   ]);
 
+  // Training certificates point at a training programme instead of an online course.
+  let courseName = course?.title;
+  if (!courseName) {
+    const { data: training } = await adminClient
+      .from("training_programs")
+      .select("title")
+      .eq("id", certificate.course_id)
+      .maybeSingle();
+    courseName = training?.title;
+  }
+
   return {
     valid: true,
     holderName:
       `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim() || "Participant",
-    courseName: course?.title || "Course",
+    courseName: courseName || "Course",
     issuedAt: certificate.issued_at,
   };
 }

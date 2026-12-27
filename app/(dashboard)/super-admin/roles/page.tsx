@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -57,41 +58,14 @@ interface Role {
   system?: boolean;
 }
 
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  dangerBg: "#FEE2E2",
-  dangerText: "#991B1B",
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev1: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12), 0 8px 16px rgba(45,90,45,0.08)",
-};
-
 const mockRoles: Role[] = [
-  { id: "super_admin", name: "super_admin", displayName: "Super Admin", description: "Full system access with all administrative privileges", userCount: 2, color: "#7C3AED", permissions: ["all"], system: true },
+  { id: "super_admin", name: "super_admin", displayName: "Super Admin", description: "Full system access with all administrative privileges", userCount: 2, color: "#4b3b78", permissions: ["all"], system: true },
   { id: "training_coordinator", name: "training_coordinator", displayName: "Training Coordinator", description: "Manages training programmes and e-learning courses", userCount: 8, color: "#059669", permissions: ["training:create", "training:edit:own", "training:request_publish", "elearning:create", "elearning:edit:own", "elearning:request_publish", "payments:view:own", "reports:view:own"], system: true },
   { id: "elearning_manager", name: "elearning_manager", displayName: "E-Learning Manager", description: "Manages e-learning content, modules, and assessments", userCount: 4, color: "#0284C7", permissions: ["elearning:create", "elearning:edit:own", "elearning:request_publish", "elearning:grade", "payments:view:own", "reports:view:own"], system: true },
   { id: "admissions_officer", name: "admissions_officer", displayName: "Admissions Officer", description: "Reviews and processes applications", userCount: 6, color: "#DC2626", permissions: ["applications:review", "applications:approve", "applications:reject", "payments:view", "reports:view"], system: true },
   { id: "payment_verifier", name: "payment_verifier", displayName: "Payment Verifier", description: "Verifies and manages payment records", userCount: 3, color: "#D97706", permissions: ["payments:view", "payments:verify", "payments:override"], system: true },
   { id: "training_participant", name: "training_participant", displayName: "Training Participant", description: "Registered participant in training programmes", userCount: 342, color: "#6B7280", permissions: ["training:view:enrolled", "training:register", "documents:upload", "payments:view:own"] },
-  { id: "elearning_participant", name: "elearning_participant", displayName: "E-Learning Participant", description: "Student enrolled in e-learning courses", userCount: 892, color: "#7C3AED", permissions: ["elearning:view:enrolled", "elearning:complete", "certificates:view"] },
+  { id: "elearning_participant", name: "elearning_participant", displayName: "E-Learning Participant", description: "Student enrolled in e-learning courses", userCount: 892, color: "#4b3b78", permissions: ["elearning:view:enrolled", "elearning:complete", "certificates:view"] },
   { id: "applicant", name: "applicant", displayName: "Applicant", description: "User who has submitted or is preparing an application", userCount: 1234, color: "#8B5CF6", permissions: ["applications:submit", "applications:view:own", "documents:upload", "payments:view:own"] },
 ];
 
@@ -122,7 +96,7 @@ const allPermissions: Permission[] = [
   { key: "certificates:view", label: "View Certificates", description: "Can view earned certificates" },
 ];
 
-const roleColors = ["#7C3AED", "#059669", "#0284C7", "#DC2626", "#D97706", "#0891B2", "#7C2D12", "#5B21B6"];
+const roleColors = ["#4b3b78", "#059669", "#0284C7", "#DC2626", "#D97706", "#0891B2", "#7C2D12", "#4b3b78"];
 
 export default function RoleManagementPage() {
   const [roles, setRoles] = useState<Role[]>(mockRoles);
@@ -197,10 +171,10 @@ export default function RoleManagementPage() {
       <main style={{ flex: 1, padding: "32px 40px" }}>
         <div style={{ marginBottom: 24, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
-            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.6px", marginBottom: 4 }}>Role Management</h1>
+            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.005em", marginBottom: 4 }}>Role Management</h1>
             <p style={{ fontSize: 14, color: C.textSec }}>Create, edit, and manage system roles and permissions</p>
           </div>
-          <button onClick={() => setNewRoleModalOpen(true)} style={{ height: 40, padding: "0 16px", borderRadius: 6, border: "none", background: `linear-gradient(180deg, ${C.medium}, ${C.primary})`, color: C.white, fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 8, boxShadow: shadow.elev1 }}>
+          <button onClick={() => setNewRoleModalOpen(true)} style={{ height: 40, padding: "0 16px", borderRadius: 999, border: "none", background: C.primary, color: C.white, fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 8, boxShadow: shadow.elev1 }}>
             <Plus size={14} />Add Role
           </button>
         </div>
@@ -217,7 +191,7 @@ export default function RoleManagementPage() {
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div style={{ width: 10, height: 10, borderRadius: "50%", background: role.color, flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{role.displayName}{role.system && <span style={{ fontSize: 10, color: C.textMuted, marginLeft: 6 }}>(System)</span>}</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{role.displayName}{role.system && <span style={{ fontSize: 12, color: C.textMuted, marginLeft: 6 }}>(System)</span>}</div>
                       <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{role.userCount} users</div>
                     </div>
                   </div>
@@ -237,8 +211,8 @@ export default function RoleManagementPage() {
                   <h2 style={{ fontSize: 20, fontWeight: 700, color: C.text, marginBottom: 4 }}>{selectedRole.displayName}{selectedRole.system && <span style={{ fontSize: 12, fontWeight: 400, color: C.textMuted, marginLeft: 8 }}>({selectedRole.name})</span>}</h2>
                   <p style={{ fontSize: 13, color: C.textSec, margin: 0 }}>{selectedRole.description}</p>
                   <div style={{ marginTop: 12, display: "flex", gap: 16 }}>
-                    <div><div style={{ fontSize: 20, fontWeight: 700, color: C.text }}>{selectedRole.userCount.toLocaleString()}</div><div style={{ fontSize: 11, color: C.textMuted }}>Users</div></div>
-                    <div><div style={{ fontSize: 20, fontWeight: 700, color: C.text }}>{selectedRole.permissions.length}</div><div style={{ fontSize: 11, color: C.textMuted }}>Permissions</div></div>
+                    <div><div style={{ fontSize: 20, fontWeight: 700, color: C.text }}>{selectedRole.userCount.toLocaleString()}</div><div style={{ fontSize: 12, color: C.textMuted }}>Users</div></div>
+                    <div><div style={{ fontSize: 20, fontWeight: 700, color: C.text }}>{selectedRole.permissions.length}</div><div style={{ fontSize: 12, color: C.textMuted }}>Permissions</div></div>
                   </div>
                 </div>
                 {!selectedRole.system && (

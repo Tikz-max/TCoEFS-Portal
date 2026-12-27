@@ -53,4 +53,5 @@ SELECT
   'tiered',
   '[{"label": "Students", "amount": 25000}, {"label": "Non-Students", "amount": 35000}, {"label": "Corporate / Group Sponsorship", "amount": 100000}]'::jsonb,
   (SELECT id FROM auth.users ORDER BY created_at ASC LIMIT 1)
+WHERE EXISTS (SELECT 1 FROM auth.users) -- nothing to attach it to on an empty database
 RETURNING id, title, slug;

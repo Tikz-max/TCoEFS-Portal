@@ -10,23 +10,36 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   FONTS — GeistSans + GeistMono
-   Matches tcoefs-unijos.org exactly. Loaded via next/font in app/layout.tsx.
-   CSS variables are set here as fallback-safe references.
+   FONT: Open Sans, one family throughout, as on www.tcoefs-unijos.org.
+   Self-hosted through @fontsource-variable/open-sans (imported in app/layout.tsx).
    ============================================================================ */
 
 :root {
-    /* var(--font-geist-sans) and var(--font-geist-mono) are injected by the
-     `geist` npm package via GeistSans.variable / GeistMono.variable in
-     app/layout.tsx. The named strings ('GeistSans', 'GeistMono') act as
-     fallbacks for any environment where next/font hasn't run yet. */
     --font-sans:
-        var(--font-geist-sans, "GeistSans"), "Inter", system-ui, -apple-system,
-        BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-        sans-serif;
-    --font-mono:
-        var(--font-geist-mono, "GeistMono"), "JetBrains Mono", "Fira Code",
-        "Courier New", monospace;
+        "Open Sans Variable", "Open Sans", ui-sans-serif, system-ui,
+        -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ============================================================================
+   TAILWIND THEME: the main site's named colours, so public pages are written
+   with the same classes (bg-forest, text-stone, border-line).
+   ============================================================================ */
+
+@theme inline {
+    --font-sans: "Open Sans Variable", "Open Sans", ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #14201a;
+    --color-forest: #0b2a1c;
+    --color-pine: #0a6b3e;
+    --color-leaf: #0d4a2d;
+    --color-sage: #c3d6c9;
+    --color-mist: #f3f6f4;
+    --color-lime: #9fd9b4;
+    --color-cloud: #e6ece8;
+    --color-wheat: #d9a52b;
+    --color-wheat-deep: #865a05;
+    --color-stone: #4a5650;
+    --color-line: #d9e0dc;
 }
 
 /* ============================================================================
@@ -38,18 +51,19 @@
     /* #2D5A2D is the visual signature of TCoEFS. Sourced from the institution's
      theme-color meta tag. Every element carrying this green carries authority. */
 
-    --green-darkest: #1a3a1a; /* footer, banner gradient start, deepest hover */
-    --green-primary: #2d5a2d; /* THE brand color — buttons, active states, fills */
-    --green-medium: #3d7a3d; /* button gradient top, hover tint on green surfaces */
-    --green-light: #56985e; /* secondary accents, step connector fill */
-    --green-pale: #a8d4a8; /* selected state tints, avatar backgrounds */
-    --green-whisper: #e8f5e8; /* sidebar hover, success toast bg, checklist complete */
+    --green-darkest: #0b2a1c; /* footer, banner gradient start, deepest hover */
+    --green-dark: #0d3a25;
+    --green-primary: #0d4a2d; /* THE brand color — buttons, active states, fills */
+    --green-medium: #0a6b3e; /* button gradient top, hover tint on green surfaces */
+    --green-light: #3c9465; /* secondary accents, step connector fill */
+    --green-pale: #9fd9b4; /* selected state tints, avatar backgrounds */
+    --green-whisper: #eaf4ee; /* sidebar hover, success toast bg, checklist complete */
 
     /* ── Surface Layers — The Three-Layer Depth System ────────────────────── */
     /* Color separation before shadows. Without distinct surface colors,
      the elevation system has nothing to emerge from. */
 
-    --bg-surface-dark: #eff3ef; /* page canvas — green-tinted, never pure white */
+    --bg-surface-dark: #f3f6f4; /* page canvas — green-tinted, never pure white */
     --bg-surface-default: #ffffff; /* cards, panels, sidebars, modals */
     --bg-surface-light: #ffffff; /* interactive elements within cards (shadow differentiates) */
 
@@ -58,88 +72,88 @@
      One gold element per screen. Certificate cards only.
      No decorative use. Ever. */
 
-    --gold-primary: #c49a26;
-    --gold-light: #f0c840;
-    --gold-whisper: #fdf3d0;
+    --gold-primary: #865a05;
+    --gold-light: #d9a52b;
+    --gold-whisper: #fbf3df;
 
     /* ── Text ──────────────────────────────────────────────────────────────── */
 
-    --text-primary: #111b11; /* near-black with subtle green cast */
-    --text-secondary: #526052; /* green-toned mid-gray */
-    --text-muted: #8a9e8a; /* captions, placeholders, metadata */
+    --text-primary: #14201a; /* near-black with subtle green cast */
+    --text-secondary: #4a5650; /* green-toned mid-gray */
+    --text-muted: #5f6b65; /* captions, placeholders, metadata */
     --text-on-green: #ffffff; /* text on any green surface */
     --text-on-gold: #1a1a00; /* text on gold surfaces */
 
     /* ── Borders ───────────────────────────────────────────────────────────── */
 
-    --border-default: #d8e4d8; /* standard card and input borders */
-    --border-strong: #b0c8b0; /* emphasis borders, focused state adjacent */
-    --border-subtle: #ebf0eb; /* dividers, table row separators */
+    --border-default: #d3dbd6; /* standard card and input borders */
+    --border-strong: #b4c1ba; /* emphasis borders, focused state adjacent */
+    --border-subtle: #e3e9e5; /* dividers, table row separators */
 
     /* ── Status — Text Colors ──────────────────────────────────────────────── */
 
-    --status-success-text: #166534;
+    --status-success-text: #14613a;
     --status-error-text: #991b1b;
-    --status-warning-text: #92400e;
-    --status-info-text: #1e40af;
+    --status-warning-text: #865a05;
+    --status-info-text: #1d4f7c;
 
     /* ── Status — Background Colors ───────────────────────────────────────── */
 
-    --status-success-bg: #dcfce7;
-    --status-error-bg: #fee2e2;
-    --status-warning-bg: #fef3c7;
-    --status-info-bg: #dbeafe;
+    --status-success-bg: #dcf2e4;
+    --status-error-bg: #fde8e8;
+    --status-warning-bg: #fbf0d4;
+    --status-info-bg: #e3eef7;
 
     /* ── Badge Colors (Application & Registration Status) ─────────────────── */
     /* Each badge maps to exactly one semantic state. No decorative use. */
 
-    --badge-pending-text: #92400e;
-    --badge-pending-bg: #fef3c7;
+    --badge-pending-text: #865a05;
+    --badge-pending-bg: #fbf0d4;
 
-    --badge-review-text: #1e40af;
-    --badge-review-bg: #dbeafe;
+    --badge-review-text: #1d4f7c;
+    --badge-review-bg: #e3eef7;
 
-    --badge-approved-text: #166534;
-    --badge-approved-bg: #dcfce7;
+    --badge-approved-text: #14613a;
+    --badge-approved-bg: #dcf2e4;
 
     --badge-rejected-text: #991b1b;
-    --badge-rejected-bg: #fee2e2;
+    --badge-rejected-bg: #fde8e8;
 
-    --badge-verified-text: #166534;
-    --badge-verified-bg: #dcfce7;
+    --badge-verified-text: #14613a;
+    --badge-verified-bg: #dcf2e4;
 
     --badge-incomplete-text: #374151;
     --badge-incomplete-bg: #f3f4f6;
 
-    --badge-open-text: #2d5a2d;
-    --badge-open-bg: #e8f5e8;
+    --badge-open-text: #0d4a2d;
+    --badge-open-bg: #eaf4ee;
 
-    --badge-closing-text: #92400e;
-    --badge-closing-bg: #fef3c7;
+    --badge-closing-text: #865a05;
+    --badge-closing-bg: #fbf0d4;
 
     --badge-closed-text: #6b7280;
     --badge-closed-bg: #f9fafb;
 
-    --badge-awaiting-text: #1e40af;
-    --badge-awaiting-bg: #dbeafe;
+    --badge-awaiting-text: #1d4f7c;
+    --badge-awaiting-bg: #e3eef7;
 
     /* ── Badge Colors (E-Learning Module Status) ───────────────────────────── */
 
     --badge-not-started-text: #6b7280;
     --badge-not-started-bg: #f3f4f6;
 
-    --badge-in-progress-text: #1e40af;
-    --badge-in-progress-bg: #dbeafe;
+    --badge-in-progress-text: #1d4f7c;
+    --badge-in-progress-bg: #e3eef7;
 
-    --badge-completed-text: #166534;
-    --badge-completed-bg: #dcfce7;
+    --badge-completed-text: #14613a;
+    --badge-completed-bg: #dcf2e4;
 
     --badge-failed-text: #991b1b;
-    --badge-failed-bg: #fee2e2;
+    --badge-failed-bg: #fde8e8;
 
-    --badge-gold-text: #92400e;
-    --badge-gold-bg: #fdf3d0;
-    --badge-gold-border: #f0c840;
+    --badge-gold-text: #865a05;
+    --badge-gold-bg: #fbf3df;
+    --badge-gold-border: #d9a52b;
 }
 
 /* ============================================================================
@@ -156,28 +170,22 @@
 :root {
     /* ── Light Edge — Top catch on elevated surfaces ────────────────────────── */
 
-    --shadow-light-edge-sm: inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
-    --shadow-light-edge-md: inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
-    --shadow-light-edge-lg: inset 0 2px 0 0 rgba(255, 255, 255, 0.85);
+    --shadow-light-edge-sm: 0 0 0 0 transparent;
+    --shadow-light-edge-md: 0 0 0 0 transparent;
+    --shadow-light-edge-lg: 0 0 0 0 transparent;
 
     /* ── Raw Shadow Layers ──────────────────────────────────────────────────── */
 
-    --shadow-sm:
-        0 1px 2px 0 rgba(45, 90, 45, 0.15), 0 2px 4px 0 rgba(45, 90, 45, 0.1);
+    --shadow-sm: 0 1px 2px rgba(12, 31, 22, 0.06);
 
     --shadow-md:
-        0 4px 8px 0 rgba(45, 90, 45, 0.12), 0 8px 16px 0 rgba(45, 90, 45, 0.08);
+        0 1px 2px rgba(12, 31, 22, 0.05), 0 6px 18px -12px rgba(12, 31, 22, 0.18);
 
-    --shadow-lg:
-        0 8px 16px 0 rgba(45, 90, 45, 0.14),
-        0 16px 32px 0 rgba(45, 90, 45, 0.1),
-        0 32px 48px 0 rgba(45, 90, 45, 0.06);
+    --shadow-lg: 0 20px 40px -24px rgba(12, 31, 22, 0.35);
 
     /* ── Inset — Recessed surfaces: inputs, progress tracks, upload zones ───── */
 
-    --shadow-inset:
-        inset 0 2px 4px 0 rgba(45, 90, 45, 0.15),
-        inset 0 -1px 0 0 rgba(255, 255, 255, 0.6);
+    --shadow-inset: 0 0 0 0 transparent;
 
     /* ── Elevation Levels — Use these, not the raw shadows ─────────────────── */
     /*
@@ -202,21 +210,21 @@
 
 :root {
     /* ── Display — One per page, hero headlines, public pages only ─────────── */
-    --text-display-size: 56px;
+    --text-display-size: clamp(2rem, 3.6vw, 3rem);
     --text-display-height: 1.05;
-    --text-display-weight: 800;
-    --text-display-spacing: -1.5px;
+    --text-display-weight: 700;
+    --text-display-spacing: -0.01em;
 
     /* ── Headings ───────────────────────────────────────────────────────────── */
-    --text-h1-size: 40px;
+    --text-h1-size: clamp(1.75rem, 2.9vw, 2.5rem);
     --text-h1-height: 1.1;
     --text-h1-weight: 700;
-    --text-h1-spacing: -0.8px;
+    --text-h1-spacing: -0.01em;
 
-    --text-h2-size: 28px;
+    --text-h2-size: clamp(1.375rem, 1.8vw, 1.75rem);
     --text-h2-height: 1.15;
     --text-h2-weight: 700;
-    --text-h2-spacing: -0.4px;
+    --text-h2-spacing: -0.005em;
 
     --text-h3-size: 20px;
     --text-h3-height: 1.25;
@@ -237,7 +245,7 @@
     --text-body-height: 1.6;
     --text-body-weight: 400;
 
-    --text-body-sm-size: 13px;
+    --text-body-sm-size: 14px;
     --text-body-sm-height: 1.55;
     --text-body-sm-weight: 400;
 
@@ -310,14 +318,14 @@
    ============================================================================ */
 
 :root {
-    --layout-max-width: 1280px;
+    --layout-max-width: 1344px;
     --layout-padding: var(--space-8); /* 32px horizontal page padding */
-    --sidebar-width: 240px;
+    --sidebar-width: 256px;
     --detail-panel-width: 320px;
     --module-nav-width: 280px;
     --content-max-width: 900px; /* readable line length cap */
     --card-gap: var(--space-6); /* 24px between cards in grids */
-    --navbar-height: 64px;
+    --navbar-height: 76px;
 }
 
 /* ============================================================================
@@ -325,10 +333,10 @@
    ============================================================================ */
 
 :root {
-    --radius-sm: 6px; /* small buttons, tags, inline elements */
-    --radius-md: 8px; /* buttons, inputs, table ref cells */
-    --radius-lg: 12px; /* cards, table containers, audit log */
-    --radius-xl: 16px; /* auth card, reference card, certificate card, modals */
+    --radius-sm: 4px; /* small buttons, tags, inline elements */
+    --radius-md: 6px; /* buttons, inputs, table ref cells */
+    --radius-lg: 8px; /* cards, table containers, audit log */
+    --radius-xl: 8px; /* auth card, reference card, certificate card, modals */
     --radius-full: 9999px; /* badges, pills, avatar circles */
 }
 
@@ -474,6 +482,7 @@
    BASE RESETS & GLOBAL DEFAULTS
    ============================================================================ */
 
+@layer base {
 *,
 *::before,
 *::after {
@@ -485,17 +494,20 @@
 html {
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
     background-color: var(--bg-surface-dark);
     color: var(--text-primary);
     min-height: 100dvh;
+    overflow-x: clip;
 }
 
 /* Remove default list styles — apply explicitly where needed */
@@ -517,6 +529,14 @@ video {
     display: block;
 }
 
+h1,
+h2,
+h3,
+h4 {
+    font-weight: 700;
+    letter-spacing: -0.005em;
+}
+
 /* Buttons inherit font */
 button,
 input,
@@ -524,6 +544,8 @@ textarea,
 select {
     font-family: inherit;
     font-size: inherit;
+}
+
 }
 
 /* ============================================================================
@@ -770,9 +792,8 @@ select {
    ============================================================================ */
 
 :focus-visible {
-    outline: 2px solid var(--green-primary);
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
+    outline: 2px solid var(--green-medium);
+    outline-offset: 2px;
 }
 
 /* Remove default focus ring — we manage it via :focus-visible above */
@@ -814,48 +835,8 @@ select {
    ============================================================================ */
 
 ::selection {
-    background: var(--green-pale);
-    color: var(--green-darkest);
-}
-
-/* ============================================================================
-   DARK MODE
-   V1: Not required. Defined here for future implementation.
-   Tokens are overridden at :root level — all components inherit automatically.
-   ============================================================================ */
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-surface-dark: hsl(120, 15%, 8%); /* #111B11 */
-        --bg-surface-default: hsl(120, 12%, 13%); /* #1C271C */
-        --bg-surface-light: hsl(120, 10%, 18%); /* #273027 */
-
-        --text-primary: #e8f0e8;
-        --text-secondary: #a0b8a0;
-        --text-muted: #6a826a;
-
-        --border-default: #2e4a2e;
-        --border-subtle: #223222;
-        --border-strong: #3a5a3a;
-
-        --green-primary: #4a9a4a;
-        --green-medium: #5aaa5a;
-        --green-whisper: rgba(74, 154, 74, 0.12);
-
-        --shadow-sm:
-            0 1px 2px 0 rgba(0, 0, 0, 0.4), 0 2px 4px 0 rgba(0, 0, 0, 0.3);
-
-        --shadow-md:
-            0 4px 8px 0 rgba(0, 0, 0, 0.4), 0 8px 16px 0 rgba(0, 0, 0, 0.25);
-
-        --shadow-lg:
-            0 8px 16px 0 rgba(0, 0, 0, 0.45), 0 16px 32px 0 rgba(0, 0, 0, 0.3),
-            0 32px 48px 0 rgba(0, 0, 0, 0.2);
-
-        --shadow-inset:
-            inset 0 2px 4px 0 rgba(0, 0, 0, 0.5),
-            inset 0 -1px 0 0 rgba(255, 255, 255, 0.04);
-    }
+    background: #d9a52b;
+    color: #14201a;
 }
 
 /* ============================================================================
@@ -907,5 +888,118 @@ select {
         box-shadow: none;
         border: 1px solid #ccc;
         break-inside: avoid;
+    }
+}
+
+/* ============================================================================
+   PUBLIC PAGES: shared pieces ported from www.tcoefs-unijos.org
+   ============================================================================ */
+
+@layer components {
+    :root {
+        --gutter: 1.25rem;
+    }
+    @media (min-width: 640px) {
+        :root {
+            --gutter: 2rem;
+        }
+    }
+    @media (min-width: 1024px) {
+        :root {
+            --gutter: 3rem;
+        }
+    }
+    .shell {
+        width: 100%;
+        max-width: 84rem;
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+    }
+    .eyebrow {
+        font-size: 0.75rem;
+        line-height: 1.3;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+    /* Section titles: uppercase and light, with the key words in bold */
+    .title-caps {
+        font-size: clamp(1.625rem, 2.9vw, 2.5rem);
+        text-transform: uppercase;
+        font-weight: 300;
+        line-height: 1.12;
+        text-wrap: balance;
+    }
+    .title-caps strong {
+        font-weight: 700;
+    }
+    .field {
+        width: 100%;
+        background: #fff;
+        border: 1px solid #b4c1ba;
+        border-radius: 0.375rem;
+        padding: 0.7rem 0.875rem;
+        margin-top: 0.4rem;
+        font-size: 1rem;
+        color: var(--color-ink);
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field::placeholder {
+        color: #6b7771;
+    }
+    .field:focus {
+        outline: none;
+        border-color: var(--color-pine);
+        box-shadow: 0 0 0 3px rgb(10 107 62 / 0.16);
+    }
+    .field[aria-invalid="true"] {
+        border-color: #991b1b;
+    }
+    .field-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-ink);
+    }
+    /* Words on a photograph: a deep green fade that grows with the words */
+    .on-photo {
+        position: relative;
+        isolation: isolate;
+        --rise: 7rem;
+    }
+    .on-photo::before {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--rise)) 0 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(
+            to top,
+            rgb(8 32 21 / 0.96) 0%,
+            rgb(8 32 21 / 0.88) 30%,
+            rgb(8 32 21 / 0.68) calc(100% - var(--rise)),
+            rgb(8 32 21 / 0.24) calc(100% - var(--rise) * 0.45),
+            rgb(8 32 21 / 0) 100%
+        );
+    }
+    @media (min-width: 1024px) {
+        .on-photo-wide::before {
+            mask-image: linear-gradient(to right, #000 44%, rgb(0 0 0 / 0.25) 74%);
+        }
+    }
+    .link-rule {
+        font-weight: 700;
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.45em;
+    }
+}
+
+@layer utilities {
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        scrollbar-width: none;
     }
 }

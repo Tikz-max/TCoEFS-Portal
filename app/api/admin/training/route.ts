@@ -51,6 +51,8 @@ export async function POST(request: Request) {
       audience: Array.isArray(body?.audience) ? body.audience.map(String) : [],
       contactEmail: typeof body?.contactEmail === "string" ? body.contactEmail : null,
       contactPhone: typeof body?.contactPhone === "string" ? body.contactPhone : null,
+      feeType: body?.feeType === "tiered" ? "tiered" : "single",
+      feeTiers: Array.isArray(body?.feeTiers) ? body.feeTiers : [],
     });
     return NextResponse.json({ success: true, data });
   } catch (error) {

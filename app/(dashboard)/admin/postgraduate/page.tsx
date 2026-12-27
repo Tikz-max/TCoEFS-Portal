@@ -1,42 +1,38 @@
-import { redirect } from "next/navigation";
-import { DashboardLayout } from "@/components/layout/dashboard-layout/DashboardLayout";
-import { AdminPostgraduateCatalogueManager } from "@/components/admin/postgraduate/AdminPostgraduateCatalogueManager";
-import {
-  getAdminPostgraduateProgrammes,
-  getPostgraduateAdminLayoutUser,
-} from "@/features/postgraduate/catalogue";
+import type { Metadata } from "next";
+import { CreatePanel } from "@/components/admin/CreatePanel";
+import { DeleteRecord } from "@/components/admin/DeleteRecord";
+import { forStaff } from "@/components/admin/guard";
+import { money, RecordList, RecordRow } from "@/components/admin/lists";
+import { ProgrammeForm } from "@/components/admin/ProgrammeForm";
+import { PROGRAMME_STATUS } from "@/components/admin/status";
+import { Page, PageHead } from "@/components/portal/ui";
+import { Tag } from "@/components/site/ui";
+import { getAdminPostgraduateProgrammes, getPostgraduateAdminLayoutUser } from "@/features/postgraduate/catalogue";
+
+export const metadata: Metadata = { title: "Postgraduate programmes" };
 
 export default async function AdminPostgraduatePage() {
-  let user;
-  let programmes;
-  try {
-    [user, programmes] = await Promise.all([
-      getPostgraduateAdminLayoutUser(),
-      getAdminPostgraduateProgrammes(),
-    ]);
-  } catch (error) {
-    if (error instanceof Error && error.message === "UNAUTHENTICATED") {
-      redirect("/login?redirect=/admin/postgraduate");
-    }
-    if (error instanceof Error && error.message === "FORBIDDEN") {
-      redirect("/admin/dashboard");
-    }
-    throw error;
-  }
+  const [user, programmes] = await forStaff("/admin/postgraduate", () => Promise.all([getPostgraduateAdminLayoutUser(), getAdminPostgraduateProgrammes()]));
+  const mayDelete = user.role === "super_admin" || user.role === "admin";
 
   return (
-    <DashboardLayout user={user} activeItem="postgraduate">
-      <div style={{ display: "grid", gap: 18, padding: "24px 24px 40px" }}>
-        <section style={{ background: "var(--bg-surface-default)", boxShadow: "var(--elevation-2)", borderRadius: 20, padding: 22 }}>
-          <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--text-muted)" }}>Postgraduate catalogue</div>
-          <h1 style={{ margin: "8px 0 0", fontSize: 30, color: "var(--text-primary)" }}>Postgraduate programmes</h1>
-          <p style={{ margin: "10px 0 0", color: "var(--text-secondary)", lineHeight: 1.7, maxWidth: 760 }}>
-            Manage the public postgraduate catalogue and keep application-facing programme details current.
-          </p>
-        </section>
-
-        <AdminPostgraduateCatalogueManager programmes={programmes} canDelete={user.role === "super_admin" || user.role === "admin"} />
-      </div>
-    </DashboardLayout>
+    <Page>
+      <PageHead title="Postgraduate programmes">What applicants see on the public site.</PageHead>
+      <CreatePanel label="Add a programme">
+        <ProgrammeForm />
+      </CreatePanel>
+      <RecordList empty="No programmes yet.">
+        {programmes.map((p) => (
+          <RecordRow
+            key={p.id}
+            title={p.title}
+            href={`/admin/postgraduate/${p.id}`}
+            lines={[[p.code, p.mode].filter(Boolean).join(", "), `${money(p.fees)} application fee${p.deadline ? `, closes ${p.deadline}` : ""}`]}
+            tag={<Tag tone={PROGRAMME_STATUS[p.status].tone}>{PROGRAMME_STATUS[p.status].label}</Tag>}
+            actions={mayDelete && p.canDelete ? <DeleteRecord url={`/api/admin/postgraduate/${p.id}`} name={p.title} /> : undefined}
+          />
+        ))}
+      </RecordList>
+    </Page>
   );
 }

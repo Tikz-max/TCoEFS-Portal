@@ -129,7 +129,7 @@ function RingSummary({ items }: { items: ChecklistItem[] }) {
         </div>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             color: "var(--text-muted)",
             marginTop: 4,
             lineHeight: 1.4,
@@ -140,7 +140,7 @@ function RingSummary({ items }: { items: ChecklistItem[] }) {
         {hasMissing ? (
           <div
             style={{
-              fontSize: 11,
+              fontSize: 12,
               color: "var(--status-error-text, #DC2626)",
               fontWeight: 600,
               marginTop: 5,
@@ -151,7 +151,7 @@ function RingSummary({ items }: { items: ChecklistItem[] }) {
         ) : (
           <div
             style={{
-              fontSize: 11,
+              fontSize: 12,
               color: "var(--green-primary)",
               fontWeight: 600,
               marginTop: 5,
@@ -199,7 +199,7 @@ function Item({ item }: { item: ChecklistItem }) {
         {item.filename && item.status === "complete" && (
           <div
             style={{
-              fontSize: 11,
+              fontSize: 12,
               color: "var(--green-primary)",
               fontFamily: "var(--font-mono)",
               letterSpacing: "0.2px",
@@ -275,7 +275,7 @@ function Item({ item }: { item: ChecklistItem }) {
                 display: "flex",
                 alignItems: "center",
                 gap: 5,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 color:
                   item.status === "missing"
@@ -320,7 +320,7 @@ export function DocumentChecklist({
                 fontSize: 13,
                 fontWeight: 700,
                 color: "var(--text-primary)",
-                letterSpacing: "-0.1px",
+                letterSpacing: "-0.005em",
               }}
             >
               {title}
@@ -329,7 +329,7 @@ export function DocumentChecklist({
           {subtitle && (
             <div
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 color: "var(--text-muted)",
                 marginTop: 2,
               }}

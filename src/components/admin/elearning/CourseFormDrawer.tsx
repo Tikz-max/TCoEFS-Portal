@@ -54,6 +54,7 @@ import { X, Plus, Trash2, FileQuestion, FileText } from "lucide-react";
    ============================================================================ */
 
 import type { Course, Module, QuizQuestion } from "@/types/elearning.types";
+import { C, shadow } from "@/lib/theme";
 
 type UserRole = "training_coordinator" | "super_admin";
 
@@ -96,23 +97,6 @@ interface QuizQuestionFormData {
   correctAnswerIndex: number;
 }
 
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-};
-
 const categories = ["Agriculture", "Food Technology", "Economics", "Business", "Environment"];
 
 const emptyModule = (num: number): ModuleFormData => ({
@@ -137,10 +121,6 @@ const emptyQuestion = (): QuizQuestionFormData => ({
   options: ["", "", "", ""],
   correctAnswerIndex: 0,
 });
-
-const shadow = {
-  drawer: "inset 0 4px 0 rgba(255,255,255,0.85), 0 20px 40px rgba(45,90,45,0.2), 0 40px 60px rgba(45,90,45,0.1)",
-};
 
 export function CourseFormDrawer({
   course,
@@ -475,12 +455,12 @@ export function CourseFormDrawer({
                     </span>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       {module.hasQuiz && (
-                        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: C.infoBg, color: C.infoText }}>
+                        <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 4, background: C.infoBg, color: C.infoText }}>
                           Quiz
                         </span>
                       )}
                       {module.hasAssignment && (
-                        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: C.warningBg, color: C.warningText }}>
+                        <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 4, background: C.warningBg, color: C.warningText }}>
                           Assignment
                         </span>
                       )}
@@ -494,7 +474,7 @@ export function CourseFormDrawer({
                         {/* Module Title & Duration */}
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 120px", gap: 12 }}>
                           <div>
-                            <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
+                            <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
                               Module Title *
                             </label>
                             <input
@@ -515,7 +495,7 @@ export function CourseFormDrawer({
                             />
                           </div>
                           <div>
-                            <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
+                            <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
                               Duration
                             </label>
                             <input
@@ -539,7 +519,7 @@ export function CourseFormDrawer({
 
                         {/* Content */}
                         <div>
-                          <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
+                          <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
                             Content
                           </label>
                           <textarea
@@ -582,7 +562,7 @@ export function CourseFormDrawer({
                           {module.hasQuiz && (
                             <div style={{ padding: 12, background: C.canvas, borderRadius: 6 }}>
                               <div style={{ marginBottom: 12 }}>
-                                <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
+                                <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
                                   Quiz Title
                                 </label>
                                 <input
@@ -606,7 +586,7 @@ export function CourseFormDrawer({
                               {module.quizQuestions.map((q, qi) => (
                                 <div key={q.id} style={{ marginBottom: 12, padding: 10, background: C.white, borderRadius: 4, border: `1px solid ${C.border}` }}>
                                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
-                                    <span style={{ fontSize: 11, fontWeight: 600, color: C.textMuted }}>Question {qi + 1}</span>
+                                    <span style={{ fontSize: 12, fontWeight: 600, color: C.textMuted }}>Question {qi + 1}</span>
                                     <button
                                       onClick={() => removeQuestion(module.id, q.id)}
                                       style={{
@@ -662,7 +642,7 @@ export function CourseFormDrawer({
                                             padding: "0 6px",
                                             border: `1px solid ${C.border}`,
                                             borderRadius: 4,
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             color: C.text,
                                             outline: "none",
                                           }}
@@ -718,7 +698,7 @@ export function CourseFormDrawer({
                           {module.hasAssignment && (
                             <div style={{ padding: 12, background: C.canvas, borderRadius: 6 }}>
                               <div style={{ marginBottom: 8 }}>
-                                <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
+                                <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
                                   Assignment Title
                                 </label>
                                 <input
@@ -739,7 +719,7 @@ export function CourseFormDrawer({
                                 />
                               </div>
                               <div>
-                                <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
+                                <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, display: "block", marginBottom: 4 }}>
                                   Instructions
                                 </label>
                                 <textarea
@@ -774,7 +754,7 @@ export function CourseFormDrawer({
                               borderRadius: 4,
                               background: "transparent",
                               color: "#991B1B",
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: 600,
                               cursor: "pointer",
                               display: "flex",
@@ -876,14 +856,14 @@ export function CourseFormDrawer({
               flex: 1,
               height: 40,
               padding: "0 16px",
-              borderRadius: 6,
+              borderRadius: 999,
               border: "none",
-              background: `linear-gradient(180deg, ${C.medium}, ${C.primary})`,
+              background: C.primary,
               color: C.white,
               fontSize: 13,
               fontWeight: 700,
               cursor: "pointer",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(12,42,28,0.15), 0 2px 4px rgba(12,42,28,0.1)",
             }}
           >
             Save Course

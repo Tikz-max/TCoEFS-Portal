@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
 import type { Course, Participant, Module } from "@/types/elearning.types";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -65,29 +66,6 @@ interface CourseDetailDrawerProps {
   onPublish?: () => void;
   onCancel?: () => void;
 }
-
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-};
-
-const shadow = {
-  drawer: "inset 0 4px 0 rgba(255,255,255,0.85), 0 20px 40px rgba(45,90,45,0.2), 0 40px 60px rgba(45,90,45,0.1)",
-};
 
 const getStatusStyle = (status: Course["status"]) => {
   const styles: Record<Course["status"], { bg: string; color: string }> = {
@@ -219,7 +197,7 @@ export function CourseDetailDrawer({
               style={{
                 display: "inline-block",
                 padding: "6px 14px",
-                borderRadius: 16,
+                borderRadius: 8,
                 background: statusStyle.bg,
                 color: statusStyle.color,
                 fontSize: 13,
@@ -233,7 +211,7 @@ export function CourseDetailDrawer({
           {/* Info Grid */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 20, marginBottom: 24 }}>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <Tag size={12} style={{ display: "inline", marginRight: 4 }} />
                 Category
               </label>
@@ -242,7 +220,7 @@ export function CourseDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <UserCheck size={12} style={{ display: "inline", marginRight: 4 }} />
                 Coordinator
               </label>
@@ -251,7 +229,7 @@ export function CourseDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <BookOpen size={12} style={{ display: "inline", marginRight: 4 }} />
                 Modules
               </label>
@@ -260,7 +238,7 @@ export function CourseDetailDrawer({
               </p>
             </div>
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <Users size={12} style={{ display: "inline", marginRight: 4 }} />
                 Participants
               </label>
@@ -269,7 +247,7 @@ export function CourseDetailDrawer({
               </p>
             </div>
             <div style={{ gridColumn: "span 2" }}>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 4 }}>
                 <FileText size={12} style={{ display: "inline", marginRight: 4 }} />
                 Pass Threshold
               </label>
@@ -281,7 +259,7 @@ export function CourseDetailDrawer({
 
           {/* Description */}
           <div style={{ marginBottom: 24 }}>
-            <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 8 }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 8 }}>
               Description
             </label>
             <p style={{ fontSize: 14, color: C.textSec, lineHeight: 1.6, margin: 0 }}>
@@ -291,7 +269,7 @@ export function CourseDetailDrawer({
 
           {/* Modules List */}
           <div style={{ marginBottom: 24 }}>
-            <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 12 }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 12 }}>
               <BookOpen size={12} style={{ display: "inline", marginRight: 4 }} />
               Modules ({course.modules.length})
             </label>
@@ -313,17 +291,17 @@ export function CourseDetailDrawer({
                     </p>
                     <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
                       {mod.quiz && (
-                        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: C.infoText }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: C.infoText }}>
                           <FileQuestion size={11} /> Quiz
                         </span>
                       )}
                       {mod.assignment && (
-                        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: C.warningText }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: C.warningText }}>
                           <FileText size={11} /> Assignment
                         </span>
                       )}
                       {mod.duration && (
-                        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: C.textMuted }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: C.textMuted }}>
                           <Clock size={11} /> {mod.duration}
                         </span>
                       )}
@@ -337,7 +315,7 @@ export function CourseDetailDrawer({
           {/* Participants */}
           {participants.length > 0 ? (
             <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 12 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.5px", display: "block", marginBottom: 12 }}>
                 <Users size={12} style={{ display: "inline", marginRight: 4 }} />
                 Participants ({participants.length})
               </label>
@@ -363,7 +341,7 @@ export function CourseDetailDrawer({
                         borderRadius: 8,
                         background: participant.status === "completed" ? C.successBg : C.whisper,
                         color: participant.status === "completed" ? C.successText : C.textSec,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 600,
                       }}
                     >
@@ -495,7 +473,7 @@ export function CourseDetailDrawer({
                 flex: 1,
                 height: 40,
                 padding: "0 16px",
-                borderRadius: 6,
+                borderRadius: 999,
                 border: "none",
                 background: C.primary,
                 color: C.white,

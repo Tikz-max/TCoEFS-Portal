@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -51,32 +52,6 @@ import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
    - Response: { success: boolean, training: Training }
    - Auth: Super Admin only
    ============================================================================ */
-
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  dangerBg: "#FEE2E2",
-  dangerText: "#991B1B",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12), 0 8px 16px rgba(45,90,45,0.08)",
-};
 
 interface Training {
   id: string;
@@ -121,7 +96,7 @@ const getModeBadge = (mode: Training["mode"]) => {
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: C.textSec }}><Icon size={12} />{mode}</span>;
 };
 
-const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };
+const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };
 
 export default function SuperAdminTrainingPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -169,7 +144,7 @@ export default function SuperAdminTrainingPage() {
       <main style={{ flex: 1, padding: "32px 40px" }}>
         <div style={{ marginBottom: 24, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
-            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.6px", marginBottom: 4 }}>Training</h1>
+            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.005em", marginBottom: 4 }}>Training</h1>
             <p style={{ fontSize: 14, color: C.textSec }}>Review and manage training programmes</p>
           </div>
         </div>
@@ -235,7 +210,7 @@ export default function SuperAdminTrainingPage() {
               <tbody>{filteredTrainings.map((training) => (
                 <tr key={training.id} style={{ borderTop: `1px solid ${C.borderSubtle}`, background: training.status === "pending_publish" ? C.warningBg + "30" : "transparent", transition: "background 100ms ease", cursor: "pointer" }} onClick={() => openViewModal(training)} onMouseEnter={(e) => { if (training.status !== "pending_publish") e.currentTarget.style.background = C.canvas; }} onMouseLeave={(e) => { e.currentTarget.style.background = training.status === "pending_publish" ? C.warningBg + "30" : "transparent"; }}>
                   <td style={{ padding: "12px 16px" }}>
-                    <div style={{ fontFamily: "monospace", fontSize: 11, color: C.textMuted, marginBottom: 2 }}>{training.id}</div>
+                    <div style={{ fontFamily: "monospace", fontSize: 12, color: C.textMuted, marginBottom: 2 }}>{training.id}</div>
                     <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{training.title}</div>
                   </td>
                   <td style={{ padding: "12px 16px" }}><div style={{ fontSize: 13, color: C.text }}>{training.coordinator}</div></td>
@@ -252,7 +227,7 @@ export default function SuperAdminTrainingPage() {
                       <span style={{ fontSize: 12, color: C.textMuted }}>—</span>
                     )}
                   </td>
-                  <td style={{ padding: "12px 16px" }}><div style={{ fontSize: 12, color: C.text }}>{training.startDate}</div><div style={{ fontSize: 11, color: C.textMuted }}>{training.endDate}</div></td>
+                  <td style={{ padding: "12px 16px" }}><div style={{ fontSize: 12, color: C.text }}>{training.startDate}</div><div style={{ fontSize: 12, color: C.textMuted }}>{training.endDate}</div></td>
                   <td style={{ padding: "12px 16px" }}>{getStatusBadge(training.status)}</td>
                   <td style={{ padding: "12px 16px", textAlign: "center" }}>
                     <button style={{ height: 32, padding: "0 16px", borderRadius: 6, border: `1px solid ${C.border}`, background: C.white, color: C.textSec, fontSize: 12, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, margin: "0 auto" }}>
@@ -270,7 +245,7 @@ export default function SuperAdminTrainingPage() {
       {selectedTraining && (
         <>
           <div onClick={() => setViewModalOpen(false)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)", zIndex: 999 }} />
-          <div style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 600, maxHeight: "90vh", background: C.white, borderRadius: 12, boxShadow: "0 25px 50px rgba(0,0,0,0.25)", zIndex: 1000, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          <div style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 600, maxHeight: "90vh", background: C.white, borderRadius: 8, boxShadow: "0 25px 50px rgba(0,0,0,0.25)", zIndex: 1000, display: "flex", flexDirection: "column", overflow: "hidden" }}>
             <div style={{ padding: "20px 24px", borderBottom: `1px solid ${C.borderSubtle}`, display: "flex", alignItems: "center", justifyContent: "space-between", background: C.canvas }}>
               <div>
                 <span style={{ fontFamily: "monospace", fontSize: 12, color: C.textMuted }}>{selectedTraining.id}</span>
@@ -293,32 +268,32 @@ export default function SuperAdminTrainingPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 20 }}>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Mode</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Mode</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{getModeBadge(selectedTraining.mode)}</div>
                 </div>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Category</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Category</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{selectedTraining.category}</div>
                 </div>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Slots</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Slots</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{selectedTraining.slots} available</div>
                 </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Start Date</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Start Date</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text, display: "flex", alignItems: "center", gap: 6 }}><Calendar size={14} />{selectedTraining.startDate}</div>
                 </div>
                 <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>End Date</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>End Date</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: C.text, display: "flex", alignItems: "center", gap: 6 }}><Calendar size={14} />{selectedTraining.endDate}</div>
                 </div>
               </div>
 
               <div style={{ padding: 12, background: C.canvas, borderRadius: 8 }}>
-                <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 4 }}>Created</div>
+                <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 4 }}>Created</div>
                 <div style={{ fontSize: 14, color: C.text }}>{selectedTraining.createdAt}</div>
                 {selectedTraining.requestedPublishAt && <div style={{ fontSize: 12, color: C.warningText, marginTop: 4 }}>Publish requested: {selectedTraining.requestedPublishAt}</div>}
               </div>

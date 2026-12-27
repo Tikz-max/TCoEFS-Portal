@@ -1,3 +1,4 @@
+import { site } from "@/lib/site";
 import type { Payment, TrainingProgram } from "@/types/database.types";
 
 type TrainingProgramRow = TrainingProgram;
@@ -58,15 +59,15 @@ export type PublicTrainingDetail = {
   contactPhone: string;
 };
 
-const DEFAULT_CONTACT_EMAIL = "training@tcoefs.unijos.edu.ng";
-const DEFAULT_CONTACT_PHONE = "+234 (0) 803 XXX XXXX";
+const DEFAULT_CONTACT_EMAIL = site.email;
+const DEFAULT_CONTACT_PHONE = site.phone;
 
 const LEGACY_CONTENT: Record<string, TrainingLegacyContent> = {
   "sustainable-crop-production": {
     breadcrumbLabel: "Crop Production",
     categoryLabel: "Crop Science",
-    categoryColor: "#166534",
-    categoryBg: "rgba(22,101,52,0.3)",
+    categoryColor: "#14613a",
+    categoryBg: "rgba(20,97,58,0.3)",
     modeLabel: "On-site",
     durationLabel: "5 Days",
     feeSubLabel: "per participant · incl. field materials & lunch",
@@ -85,8 +86,8 @@ const LEGACY_CONTENT: Record<string, TrainingLegacyContent> = {
   "food-safety-standards-haccp": {
     breadcrumbLabel: "Food Safety & HACCP",
     categoryLabel: "Food Processing",
-    categoryColor: "#7C3AED",
-    categoryBg: "rgba(124,58,237,0.2)",
+    categoryColor: "#4b3b78",
+    categoryBg: "rgba(75,59,120,0.2)",
     modeLabel: "Online",
     durationLabel: "5 Days",
     feeSubLabel: "per participant · incl. course materials",
@@ -105,8 +106,8 @@ const LEGACY_CONTENT: Record<string, TrainingLegacyContent> = {
   "climate-smart-agriculture": {
     breadcrumbLabel: "Climate-Smart Agriculture",
     categoryLabel: "Climate",
-    categoryColor: "#166534",
-    categoryBg: "rgba(22,101,52,0.3)",
+    categoryColor: "#14613a",
+    categoryBg: "rgba(20,97,58,0.3)",
     modeLabel: "On-site",
     durationLabel: "5 Days",
     feeSubLabel: "per participant · incl. materials & lunch",
@@ -125,8 +126,8 @@ const LEGACY_CONTENT: Record<string, TrainingLegacyContent> = {
   "irrigation-management-water-conservation": {
     breadcrumbLabel: "Irrigation Management",
     categoryLabel: "Agribusiness",
-    categoryColor: "#1E40AF",
-    categoryBg: "rgba(30,64,175,0.3)",
+    categoryColor: "#1d4f7c",
+    categoryBg: "rgba(29,79,124,0.3)",
     modeLabel: "On-site",
     durationLabel: "5 Days",
     feeSubLabel: "per participant · incl. materials & lunch",
@@ -207,12 +208,12 @@ function deriveModeLabel(row: TrainingProgramRow, legacy: TrainingLegacyContent 
 function categoryTone(category: string) {
   const normalized = category.toLowerCase();
   if (normalized.includes("food")) {
-    return { color: "#7C3AED", bg: "rgba(124,58,237,0.2)" };
+    return { color: "#4b3b78", bg: "rgba(75,59,120,0.2)" };
   }
   if (normalized.includes("climate") || normalized.includes("crop")) {
-    return { color: "#166534", bg: "rgba(22,101,52,0.3)" };
+    return { color: "#14613a", bg: "rgba(20,97,58,0.3)" };
   }
-  return { color: "#1E40AF", bg: "rgba(30,64,175,0.3)" };
+  return { color: "#1d4f7c", bg: "rgba(29,79,124,0.3)" };
 }
 
 function statusPresentation(status: TrainingProgramRow["status"]) {
@@ -220,31 +221,31 @@ function statusPresentation(status: TrainingProgramRow["status"]) {
     return {
       listLabel: "Closing Soon",
       detailLabel: "Registration Closing",
-      textColor: "#92400E",
-      bgColor: "rgba(146,64,14,0.2)",
+      textColor: "#865a05",
+      bgColor: "rgba(134,90,5,0.2)",
     };
   }
   if (status === "in_progress") {
     return {
       listLabel: "In Progress",
       detailLabel: "In Progress",
-      textColor: "#1E40AF",
-      bgColor: "rgba(30,64,175,0.2)",
+      textColor: "#1d4f7c",
+      bgColor: "rgba(29,79,124,0.2)",
     };
   }
   if (status === "completed") {
     return {
       listLabel: "Completed",
       detailLabel: "Completed",
-      textColor: "#526052",
+      textColor: "#4a5650",
       bgColor: "rgba(82,96,82,0.15)",
     };
   }
   return {
     listLabel: "Open",
     detailLabel: "Open for Registration",
-    textColor: "#166534",
-    bgColor: "rgba(22,101,52,0.35)",
+    textColor: "#14613a",
+    bgColor: "rgba(20,97,58,0.35)",
   };
 }
 
@@ -321,6 +322,14 @@ async function loadPaidCounts(trainingIds: string[]) {
   return countPaidRegistrationsByTraining(paidRows);
 }
 
+/** One price, "From" the lowest one when groups pay differently, or "Free". */
+function listedFee(row: Pick<TrainingProgramRow, "fees" | "fee_type" | "fee_tiers">) {
+  const tiers = row.fee_type === "tiered" && Array.isArray(row.fee_tiers) ? row.fee_tiers.map((t) => toNumber(t.amount)) : [];
+  if (tiers.length > 1) return `From ${formatCurrency(Math.min(...tiers))}`;
+  const fee = toNumber(row.fees);
+  return fee > 0 ? formatCurrency(fee) : "Free";
+}
+
 export async function getPublicTrainingCatalogue() {
   const { adminClient } = await import("@/lib/supabase/admin");
   const trainingResp = await adminClient
@@ -343,7 +352,7 @@ export async function getPublicTrainingCatalogue() {
       mode: deriveModeLabel(row, legacy),
       duration: deriveDurationLabel(row, legacy),
       dates: deriveDatesLabel(row, legacy),
-      fee: formatCurrency(toNumber(row.fees)),
+      fee: listedFee(row),
       seats: seatLabel(paidCounts.get(row.id) || 0, row.capacity),
       status: status.listLabel,
     };

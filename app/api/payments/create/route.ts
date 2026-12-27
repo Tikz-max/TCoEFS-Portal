@@ -7,19 +7,10 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       entityType?: "application" | "training_application" | "elearning_enrollment";
       entityId?: string;
-      amount?: number;
+      feeTier?: string;
     };
 
     const entityType = body.entityType || "application";
-    const amount = Number(body.amount || 0);
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return NextResponse.json(
-        { success: false, error: "A valid payment amount is required." },
-        { status: 400 }
-      );
-    }
-
     const clientIp =
       request.headers.get("x-forwarded-for")?.split(",")[0] ||
       request.headers.get("cf-connecting-ip") ||
@@ -47,7 +38,7 @@ export async function POST(request: Request) {
     const result = await createManualPayment({
       entityType,
       entityId: body.entityId,
-      amount,
+      feeTier: body.feeTier,
     });
 
     return NextResponse.json({

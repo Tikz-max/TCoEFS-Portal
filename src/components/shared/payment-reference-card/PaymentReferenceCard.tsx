@@ -68,7 +68,7 @@ export function BankTransferCard({ details }: { details: BankTransferDetails }) 
         <div className="card-reference__detail-row">
           <span className="card-reference__detail-key">Account Number</span>
           <span className="card-reference__detail-value" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontFamily: "var(--font-mono, monospace)", fontWeight: 700 }}>
+            <span style={{ fontFamily: "var(--font-mono)", fontWeight: 700 }}>
               {details.accountNumber}
             </span>
             <CopyValueButton value={details.accountNumber} />
@@ -141,7 +141,7 @@ export function AdminPaymentCard({ details }: { details: AdminPaymentDetails }) 
       : details.statusTone === "danger"
         ? { bg: "var(--status-error-bg)", color: "var(--status-error-text)" }
         : details.statusTone === "info"
-          ? { bg: "#DBEAFE", color: "#1E40AF" }
+          ? { bg: "#e3eef7", color: "#1d4f7c" }
           : { bg: "var(--status-warning-bg)", color: "var(--status-warning-text)" };
 
   return (
@@ -155,8 +155,8 @@ export function AdminPaymentCard({ details }: { details: AdminPaymentDetails }) 
         }}
       >
         <div>
-          <div style={{ fontSize: 11, color: "var(--text-muted)" }}>Reference</div>
-          <div style={{ fontSize: 13, fontWeight: 700, fontFamily: "var(--font-mono, monospace)" }}>
+          <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Reference</div>
+          <div style={{ fontSize: 13, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
             {details.reference}
           </div>
         </div>
@@ -164,7 +164,7 @@ export function AdminPaymentCard({ details }: { details: AdminPaymentDetails }) 
           style={{
             borderRadius: 999,
             padding: "4px 10px",
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 700,
             background: toneStyles.bg,
             color: toneStyles.color,

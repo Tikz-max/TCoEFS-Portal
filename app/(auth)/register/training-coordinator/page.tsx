@@ -1,5 +1,8 @@
-import { CoordinatorRegistrationForm } from "@/components/auth/CoordinatorRegistrationForm";
+import type { Metadata } from "next";
+import { RegisterForm } from "@/components/auth/RegisterForm";
+
+export const metadata: Metadata = { title: "Training coordinator account" };
 
 export default function Page() {
-  return <CoordinatorRegistrationForm kind="training" />;
+  return <RegisterForm coordinator="training" />;
 }

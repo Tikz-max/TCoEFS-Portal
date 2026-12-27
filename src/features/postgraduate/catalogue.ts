@@ -6,6 +6,9 @@ type PostgraduateProgrammeRow = PostgraduateProgramme;
 export type PostgraduateProgrammeOption = {
   slug: string;
   label: string;
+  fees: number;
+  duration: string | null;
+  status: "Open" | "Closing Soon";
 };
 
 export type PublicPostgraduateListItem = {
@@ -587,7 +590,13 @@ function normalizeProgrammeInput(input: {
 
 export async function getPostgraduateProgrammeOptions(): Promise<PostgraduateProgrammeOption[]> {
   const rows = await loadCatalogueRows();
-  return rows.map((row) => ({ slug: row.slug, label: row.title }));
+  return rows.map((row) => ({
+    slug: row.slug,
+    label: row.title,
+    fees: Number(row.fees || 0),
+    status: normalizePostgraduateStatus(row.status),
+    duration: row.duration,
+  }));
 }
 
 export async function getPublicPostgraduateCatalogue(): Promise<PublicPostgraduateListItem[]> {
@@ -677,6 +686,12 @@ export async function createAdminPostgraduateProgramme(input: {
   outcomes: string[];
   eligibility: string;
   required_documents: string[];
+  programme_objectives?: string[];
+  core_modules?: string[];
+  career_outcomes?: string[];
+  pgd_admission_requirements?: string;
+  msc_admission_requirements?: string;
+  registration_info?: string;
 }) {
   const { user } = await getPostgraduateAdminContext();
   const { adminClient } = await import("@/lib/supabase/admin");
@@ -708,6 +723,12 @@ export async function updateAdminPostgraduateProgramme(
     outcomes: string[];
     eligibility: string;
     required_documents: string[];
+    programme_objectives: string[];
+    core_modules: string[];
+    career_outcomes: string[];
+    pgd_admission_requirements: string;
+    msc_admission_requirements: string;
+    registration_info: string;
   }>
 ) {
   await getPostgraduateAdminContext();
@@ -716,21 +737,10 @@ export async function updateAdminPostgraduateProgramme(
   if (currentResp.error) throw new Error(currentResp.error.message);
   if (!currentResp.data) throw new Error("NOT_FOUND");
   const current = currentResp.data as PostgraduateProgrammeRow;
-  const normalized = normalizeProgrammeInput({
-    title: input.title ?? current.title,
-    slug: input.slug ?? current.slug,
-    code: input.code ?? current.code,
-    status: input.status ?? current.status,
-    deadline: input.deadline ?? current.deadline,
-    start_date: input.start_date ?? current.start_date,
-    mode: input.mode ?? current.mode,
-    duration: input.duration ?? current.duration,
-    fees: input.fees ?? Number(current.fees || 0),
-    overview: input.overview ?? current.overview,
-    outcomes: input.outcomes ?? current.outcomes,
-    eligibility: input.eligibility ?? current.eligibility,
-    required_documents: input.required_documents ?? current.required_documents,
-  });
+  // Start from what is stored: a field left out of the request must not be erased.
+  const stored = Object.fromEntries(Object.entries(current).map(([key, value]) => [key, value ?? undefined]));
+  const changes = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined));
+  const normalized = normalizeProgrammeInput({ ...stored, fees: Number(current.fees || 0), ...changes });
   const existing = await adminClient.from("postgraduate_programmes").select("id").eq("slug", normalized.slug).neq("id", id).maybeSingle();
   if (existing.error) throw new Error(existing.error.message);
   if (existing.data) throw new Error("A postgraduate programme with this slug already exists.");

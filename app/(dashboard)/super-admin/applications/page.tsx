@@ -23,6 +23,7 @@ import {
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
 import { Badge } from "@/components/ui/badges/Badge";
 import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -64,34 +65,6 @@ import { ConfirmationModal } from "@/components/ui/modals/ConfirmationModal";
    - Response: { success: boolean, rejected: number, failed: number }
    - Auth: Super Admin only
    ============================================================================ */
-
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  light: "#56985E",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningText: "#92400E",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  errorBg: "#FEE2E2",
-  errorText: "#991B1B",
-  purpleBg: "#EDE9FE",
-  purpleText: "#5B21B6",
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev1: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12), 0 8px 16px rgba(45,90,45,0.08)",
-};
 
 interface Application {
   id: string;
@@ -171,7 +144,7 @@ export default function SuperAdminApplicationsPage() {
       <main style={{ flex: 1, padding: "32px 40px" }}>
         <div style={{ marginBottom: 24, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
-            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.6px", marginBottom: 4 }}>Applications</h1>
+            <h1 style={{ fontSize: 32, fontWeight: 700, color: C.text, letterSpacing: "-0.005em", marginBottom: 4 }}>Applications</h1>
             <p style={{ fontSize: 14, color: C.textSec }}>Full system view of all applications</p>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -205,7 +178,7 @@ export default function SuperAdminApplicationsPage() {
         <div style={{ display: "flex", gap: 4, marginBottom: 24, background: C.white, padding: 4, borderRadius: 8, boxShadow: shadow.sm, width: "fit-content" }}>
           {mockStatuses.map((status) => (
             <button key={status.value} onClick={() => setFilters({ ...filters, status: status.value })} style={{ padding: "8px 16px", borderRadius: 6, border: "none", background: filters.status === status.value ? C.primary : "transparent", color: filters.status === status.value ? C.white : C.textSec, fontSize: 13, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
-              {status.label}<span style={{ background: filters.status === status.value ? "rgba(255,255,255,0.2)" : C.canvas, padding: "2px 8px", borderRadius: 10, fontSize: 11 }}>{statusCounts[status.value as keyof typeof statusCounts]}</span>
+              {status.label}<span style={{ background: filters.status === status.value ? "rgba(255,255,255,0.2)" : C.canvas, padding: "2px 8px", borderRadius: 8, fontSize: 12 }}>{statusCounts[status.value as keyof typeof statusCounts]}</span>
             </button>
           ))}
         </div>
@@ -283,4 +256,4 @@ export default function SuperAdminApplicationsPage() {
   );
 }
 
-const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };
+const thStyle: React.CSSProperties = { padding: "10px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, letterSpacing: "0.6px", textTransform: "uppercase", color: C.textMuted };

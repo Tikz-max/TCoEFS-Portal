@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
+import { C, shadow } from "@/lib/theme";
 
 type PaymentStatus =
   | "pending"
@@ -31,38 +32,12 @@ interface PaymentRecord {
   receiptUrl: string | null;
 }
 
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  pale: "#A8D4A8",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  errorBg: "#FEE2E2",
-  errorText: "#991B1B",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-};
-
 const STATUS_LABELS: Record<PaymentStatus, { label: string; color: string; bg: string }> = {
   pending: { label: "Pending", color: C.textSec, bg: C.canvas },
   pending_receipt: { label: "Awaiting Receipt", color: C.warningText, bg: C.warningBg },
   pending_approval: { label: "Pending Approval", color: C.primary, bg: C.whisper },
   successful: { label: "Approved", color: C.successText, bg: C.successBg },
   failed: { label: "Rejected", color: C.errorText, bg: C.errorBg },
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev2:
-    "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12), 0 8px 16px rgba(45,90,45,0.08)",
 };
 
 function SuperAdminPaymentsPage() {
@@ -249,7 +224,7 @@ function SuperAdminPaymentsPage() {
               <div
                 style={{
                   background: C.white,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   border: `1px solid ${C.borderSubtle}`,
                   overflow: "hidden",
                 }}
@@ -261,7 +236,7 @@ function SuperAdminPaymentsPage() {
                         style={{
                           padding: "12px 16px",
                           textAlign: "left",
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.5px",
@@ -275,7 +250,7 @@ function SuperAdminPaymentsPage() {
                         style={{
                           padding: "12px 16px",
                           textAlign: "left",
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.5px",
@@ -289,7 +264,7 @@ function SuperAdminPaymentsPage() {
                         style={{
                           padding: "12px 16px",
                           textAlign: "right",
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.5px",
@@ -303,7 +278,7 @@ function SuperAdminPaymentsPage() {
                         style={{
                           padding: "12px 16px",
                           textAlign: "center",
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.5px",
@@ -317,7 +292,7 @@ function SuperAdminPaymentsPage() {
                         style={{
                           padding: "12px 16px",
                           textAlign: "right",
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.5px",
@@ -380,8 +355,8 @@ function SuperAdminPaymentsPage() {
                               style={{
                                 display: "inline-block",
                                 padding: "4px 10px",
-                                borderRadius: 12,
-                                fontSize: 11,
+                                borderRadius: 8,
+                                fontSize: 12,
                                 fontWeight: 600,
                                 background: STATUS_LABELS[payment.status].bg,
                                 color: STATUS_LABELS[payment.status].color,

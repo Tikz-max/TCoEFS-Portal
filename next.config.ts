@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
    * Add the actual R2 public URL once the bucket is created.
    */
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",
@@ -19,6 +20,19 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+  },
+
+  /** Super administrators use the same staff area as everyone else. */
+  async redirects() {
+    const to = (from: string, destination: string) => ({ source: `/super-admin/${from}`, destination, permanent: false });
+    return [
+      to("applications", "/admin/applications"),
+      to("training", "/admin/training"),
+      to("elearning", "/admin/elearning"),
+      to("payments", "/admin/payments"),
+      to("users", "/admin/users"),
+      { source: "/super-admin/:path*", destination: "/admin/dashboard", permanent: false },
+    ];
   },
 
   /**

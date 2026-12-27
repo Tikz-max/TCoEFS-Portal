@@ -54,7 +54,7 @@ function DetailPanelSection({ label, children }: DetailPanelSectionProps) {
       {label && (
         <div
           style={{
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 700,
             letterSpacing: "0.8px",
             textTransform: "uppercase",
@@ -169,7 +169,7 @@ export function DetailPanel({
               fontWeight: 700,
               color: "var(--text-primary)",
               lineHeight: 1.3,
-              letterSpacing: "-0.1px",
+              letterSpacing: "-0.005em",
               margin: 0,
             }}
           >

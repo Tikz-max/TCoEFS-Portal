@@ -1,143 +1,77 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { CalendarRange, Clock3, MapPin } from "lucide-react";
-import { DashboardLayout } from "@/components/layout/dashboard-layout/DashboardLayout";
-import { TrainingWorkspaceDetailPanel } from "@/components/training/TrainingWorkspaceDetailPanel";
+import { EmptyPanel } from "@/components/portal/EmptyPanel";
+import { Page, PageHead, Panel, WithAside } from "@/components/portal/ui";
+import { Facts } from "@/components/site/ui";
+import { TrainingSwitcher } from "@/components/training/workspace-ui";
 import { getTrainingWorkspaceSnapshot } from "@/features/training/workspace";
 
-export default async function TrainingSchedulePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ registration?: string }>;
-}) {
-  const resolvedSearch = await searchParams;
+export const metadata: Metadata = { title: "Training schedule" };
 
+export default async function TrainingSchedulePage({ searchParams }: { searchParams: Promise<{ registration?: string }> }) {
+  const { registration } = await searchParams;
   let workspace;
   try {
-    workspace = await getTrainingWorkspaceSnapshot({ registrationId: resolvedSearch.registration || null });
+    workspace = await getTrainingWorkspaceSnapshot({ registrationId: registration || null });
   } catch (error) {
-    if (error instanceof Error && error.message === "UNAUTHENTICATED") {
-      redirect("/login?redirect=/training/schedule");
-    }
+    if (error instanceof Error && error.message === "UNAUTHENTICATED") redirect("/login?redirect=/training/schedule");
     throw error;
   }
-
-  const current = workspace.current;
+  const { current, registrations, schedule } = workspace;
 
   return (
-    <DashboardLayout
-      user={workspace.user}
-      activeItem="schedule"
-      showNavbar={false}
-      mobileSidebarMode="drawer"
-      mobileMenuLabel="Training Workspace"
-      detailPanel={
-        <TrainingWorkspaceDetailPanel
-          registrations={workspace.registrations}
-          currentRegistrationId={current?.applicationId || null}
-          activeView="schedule"
-        />
-      }
-    >
-      <div style={{ display: "grid", gap: 18, padding: "24px 24px 40px" }}>
-        <section style={{ background: "var(--bg-surface-default)", boxShadow: "var(--elevation-2)", borderRadius: 20, padding: 22 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-            <div>
-              <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--text-muted)" }}>Training schedule</div>
-              <h1 style={{ margin: "8px 0 0", fontSize: 30, lineHeight: 1.15, color: "var(--text-primary)" }}>
-                {current ? current.title : "No active training selected"}
-              </h1>
-              <p style={{ margin: "10px 0 0", color: "var(--text-secondary)", maxWidth: 760, lineHeight: 1.7 }}>
-                Schedules are managed by the training coordinator. Any edits made by admin will appear here automatically.
-              </p>
-            </div>
-            {current ? (
-              <Link
-                href={`/training/materials?registration=${encodeURIComponent(current.applicationId)}`}
-                style={{
-                  alignSelf: "flex-start",
-                  textDecoration: "none",
-                  background: "linear-gradient(180deg, var(--green-medium) 0%, var(--green-primary) 100%)",
-                  color: "#fff",
-                  borderRadius: 999,
-                  boxShadow: "var(--elevation-1)",
-                  padding: "11px 18px",
-                  fontSize: 13,
-                  fontWeight: 700,
-                }}
-              >
-                Open materials
-              </Link>
-            ) : null}
-          </div>
-
-          {current ? (
-            <div className="training-schedule-meta" style={{ marginTop: 18, display: "grid", gap: 12, gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
-              <div style={{ background: "var(--bg-surface-light)", boxShadow: "var(--elevation-1)", borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Programme status</div>
-                <div style={{ marginTop: 6, fontWeight: 700, color: "var(--text-primary)", textTransform: "capitalize" }}>{current.trainingStatus.replaceAll("_", " ")}</div>
-              </div>
-              <div style={{ background: "var(--bg-surface-light)", boxShadow: "var(--elevation-1)", borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Venue</div>
-                <div style={{ marginTop: 6, fontWeight: 700, color: "var(--text-primary)" }}>{current.venue || "To be announced"}</div>
-              </div>
-              <div style={{ background: "var(--bg-surface-light)", boxShadow: "var(--elevation-1)", borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Schedule summary</div>
-                <div style={{ marginTop: 6, fontWeight: 700, color: "var(--text-primary)" }}>{current.scheduleSummary || "Awaiting upload"}</div>
-              </div>
-            </div>
-          ) : null}
-        </section>
-
-        <section style={{ display: "grid", gap: 16 }}>
-          {!current ? (
-            <div style={{ background: "var(--bg-surface-default)", boxShadow: "var(--elevation-2)", borderRadius: 18, padding: 20, color: "var(--text-secondary)" }}>
-              Select a training from your workspace to view its schedule.
-            </div>
-          ) : workspace.schedule.length === 0 ? (
-            <div style={{ background: "var(--bg-surface-default)", boxShadow: "var(--elevation-2)", borderRadius: 18, padding: 20, color: "var(--text-secondary)" }}>
-              The training coordinator has not published the session schedule for this training yet.
-            </div>
+    <Page>
+      <PageHead title="Schedule">{current?.title}</PageHead>
+      {!current ? (
+        <EmptyPanel title="No course to show" action={{ label: "See training courses", href: "/training" }}>
+          Your sessions appear here once you have registered for a course.
+        </EmptyPanel>
+      ) : (
+        <WithAside
+          aside={
+            <>
+              <Panel title="At a glance">
+                <Facts
+                  rows={[
+                    { label: "Dates", value: current.scheduleSummary || "To be announced" },
+                    { label: "Venue", value: current.venue || "To be announced" },
+                  ]}
+                />
+              </Panel>
+              <TrainingSwitcher registrations={registrations} currentId={current.applicationId} basePath="/training/schedule" />
+            </>
+          }
+        >
+          {schedule.length === 0 ? (
+            <EmptyPanel title="The sessions have not been published yet">They will appear here as soon as the coordinator adds them.</EmptyPanel>
           ) : (
-            workspace.schedule.map((day) => (
-              <article key={day.id} style={{ background: "var(--bg-surface-default)", boxShadow: "var(--elevation-2)", borderRadius: 18, padding: 20, display: "grid", gap: 16 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                  <div>
-                    <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--text-muted)" }}>
-                      Day {day.dayNumber} · {day.moduleLabel}
-                    </div>
-                    <div style={{ marginTop: 6, fontSize: 20, fontWeight: 700, color: "var(--text-primary)" }}>{day.topic}</div>
-                    <div style={{ marginTop: 8, display: "flex", gap: 14, flexWrap: "wrap", color: "var(--text-secondary)", fontSize: 13 }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><CalendarRange size={14} />{day.date}</span>
-                      {day.location ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><MapPin size={14} />{day.location}</span> : null}
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: "grid", gap: 10 }}>
-                  {day.sessions.map((session) => (
-                    <div key={session.id} style={{ background: "var(--bg-surface-light)", boxShadow: "var(--elevation-1)", borderRadius: 14, padding: 14, display: "grid", gap: 6 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-primary)" }}>{session.title}</div>
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--text-secondary)", fontSize: 12, fontWeight: 700 }}><Clock3 size={14} />{session.startTime} - {session.endTime}</div>
-                      </div>
-                      {session.facilitator ? <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Facilitator: {session.facilitator}</div> : null}
-                    </div>
-                  ))}
-                </div>
-              </article>
+            schedule.map((day) => (
+              <Panel key={day.id}>
+                <p className="text-[0.9375rem] text-stone">
+                  Day {day.dayNumber}, {day.date}
+                  {day.location ? `, ${day.location}` : ""}
+                </p>
+                <h2 className="mt-1 text-[1.1875rem] font-bold text-forest">{day.topic}</h2>
+                {day.sessions.length > 0 && (
+                  <ul className="mt-4 divide-y divide-line border-t border-line">
+                    {day.sessions.map((s) => (
+                      <li key={s.id} className="grid gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[8.5rem_1fr]">
+                        <span className="font-semibold tabular-nums text-pine">
+                          {s.startTime} to {s.endTime}
+                        </span>
+                        <span>
+                          <span className="font-semibold">{s.title}</span>
+                          {s.facilitator && <span className="block text-[0.9375rem] text-stone">{s.facilitator}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
             ))
           )}
-        </section>
-      </div>
-
-      <style>{`
-        @media (max-width: 900px) {
-          .training-schedule-meta {
-            grid-template-columns: minmax(0, 1fr) !important;
-          }
-        }
-      `}</style>
-    </DashboardLayout>
+        </WithAside>
+      )}
+    </Page>
   );
 }

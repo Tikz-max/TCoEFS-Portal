@@ -14,6 +14,7 @@ import {
   Download,
 } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar/Sidebar";
+import { C, shadow } from "@/lib/theme";
 
 /* ============================================================================
    BACKEND API REQUIREMENTS
@@ -40,33 +41,6 @@ interface AuditEvent {
   details?: string;
   ipAddress: string;
 }
-
-const C = {
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-  infoBg: "#DBEAFE",
-  infoText: "#1E40AF",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  dangerBg: "#FEE2E2",
-  dangerText: "#991B1B",
-};
-
-const shadow = {
-  sm: "0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev1: "inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(45,90,45,0.15), 0 2px 4px rgba(45,90,45,0.1)",
-  elev2: "inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 8px rgba(45,90,45,0.12), 0 8px 16px rgba(45,90,45,0.08)",
-};
 
 const mockAuditEvents: AuditEvent[] = [
   {
@@ -293,7 +267,7 @@ export default function SuperAdminAuditLogPage() {
               fontSize: 32,
               fontWeight: 700,
               color: C.text,
-              letterSpacing: "-0.6px",
+              letterSpacing: "-0.005em",
               marginBottom: 4,
             }}
           >
@@ -472,7 +446,7 @@ export default function SuperAdminAuditLogPage() {
                             <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>
                               {event.actor}
                             </div>
-                            <div style={{ fontSize: 11, color: C.textMuted }}>
+                            <div style={{ fontSize: 12, color: C.textMuted }}>
                               {event.actorRole.replace(/_/g, " ")}
                             </div>
                           </div>
@@ -515,7 +489,7 @@ export default function SuperAdminAuditLogPage() {
                         </span>
                       </td>
                       <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                        <span style={{ fontFamily: "monospace", fontSize: 11, color: C.textMuted }}>
+                        <span style={{ fontFamily: "monospace", fontSize: 12, color: C.textMuted }}>
                           {event.ipAddress}
                         </span>
                       </td>
@@ -588,7 +562,7 @@ export default function SuperAdminAuditLogPage() {
 const thStyle: React.CSSProperties = {
   padding: "10px 16px",
   textAlign: "left",
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 600,
   letterSpacing: "0.6px",
   textTransform: "uppercase",

@@ -10,25 +10,7 @@ import livestockImage from "../../../portal_images/tending_to_livestocks.jpeg";
 import goatsImage from "../../../portal_images/feeding_goats.jpeg";
 import rabbitsImage from "../../../portal_images/rabbits.jpeg";
 import founderImage from "../../../portal_images/founder_holding_club.jpg";
-
-const C = {
-  darkest: "#0F2210",
-  dark: "#1A3A1A",
-  primary: "#2D5A2D",
-  medium: "#3D7A3D",
-  whisper: "#E8F5E8",
-  canvas: "#EFF3EF",
-  white: "#FFFFFF",
-  text: "#111B11",
-  textSec: "#526052",
-  textMuted: "#8A9E8A",
-  border: "#D8E4D8",
-  borderSubtle: "#EBF0EB",
-  successBg: "#DCFCE7",
-  successText: "#166534",
-  warningBg: "#FEF3C7",
-  warningText: "#92400E",
-} as const;
+import { C } from "@/lib/theme";
 
 function programmeIdentity(programme: PublicPostgraduateListItem) {
   const text = `${programme.title} ${programme.code}`.toLowerCase();
@@ -99,7 +81,7 @@ function programmeIdentity(programme: PublicPostgraduateListItem) {
     return {
       label: "Food Systems",
       image: grainsImage.src,
-      tint: "#E8F5E8",
+      tint: "#eaf4ee",
       accent: C.primary,
       detail: "Food security, sustainable systems, and applied research.",
     };
@@ -144,9 +126,9 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
         }
         .pg-hero {
           margin-top: 24px;
-          border-radius: 20px;
+          border-radius: 8px;
           padding: 34px 30px;
-          background: linear-gradient(140deg, ${C.dark} 0%, ${C.darkest} 58%, #1f3e1f 100%);
+          background: linear-gradient(140deg, ${C.dark} 0%, ${C.darkest} 58%, #0d4a2d 100%);
           color: rgba(255,255,255,0.92);
           border: 1px solid rgba(255,255,255,0.1);
         }
@@ -161,9 +143,9 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
           min-width: 0;
           overflow: hidden;
           border: 1px solid ${C.borderSubtle};
-          border-radius: 22px;
+          border-radius: 8px;
           background: ${C.white};
-          box-shadow: 0 14px 34px rgba(45,90,45,0.08);
+          box-shadow: 0 14px 34px rgba(12,42,28,0.08);
           text-decoration: none;
           color: inherit;
           transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
@@ -171,7 +153,7 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
         .pg-row:hover {
           transform: translateY(-2px);
           border-color: ${C.border};
-          box-shadow: 0 20px 46px rgba(45,90,45,0.13);
+          box-shadow: 0 20px 46px rgba(12,42,28,0.13);
         }
         .pg-row:focus-visible { outline: 2px solid ${C.primary}; outline-offset: 3px; }
         .pg-card-media {
@@ -184,7 +166,7 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
           content: "";
           position: absolute;
           inset: 0;
-          background: linear-gradient(180deg, rgba(15,34,16,0.04), rgba(15,34,16,0.68));
+          background: linear-gradient(180deg, rgba(8,32,21,0.04), rgba(8,32,21,0.68));
         }
         .pg-card-badges {
           position: absolute;
@@ -202,7 +184,7 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
           align-items: center;
           border-radius: 999px;
           padding: 0 10px;
-          font-size: 10.5px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: 0.06em;
           text-transform: uppercase;
@@ -210,7 +192,7 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
         }
         .pg-topic-pill {
           color: ${C.white};
-          background: rgba(15,34,16,0.56);
+          background: rgba(8,32,21,0.56);
           border: 1px solid rgba(255,255,255,0.16);
         }
         .pg-status-pill {
@@ -223,11 +205,11 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
         }
         .pg-programme-title { margin: 0; font-size: 18px; line-height: 1.22; letter-spacing: -0.02em; font-weight: 800; color: ${C.text}; }
         .pg-identity { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
-        .pg-identity-mark { width: 40px; height: 40px; border-radius: 14px; background: ${C.whisper}; color: ${C.primary}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .pg-identity-mark { width: 40px; height: 40px; border-radius: 8px; background: ${C.whisper}; color: ${C.primary}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .pg-identity-mark svg,
         .pg-meta-icon svg { width: 16px; height: 16px; stroke-width: 1.9; }
-        .pg-discipline { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: ${C.primary}; margin-bottom: 4px; }
-        .pg-card-detail { margin-top: 7px; color: ${C.textSec}; font-size: 12.5px; line-height: 1.6; }
+        .pg-discipline { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: ${C.primary}; margin-bottom: 4px; }
+        .pg-card-detail { margin-top: 7px; color: ${C.textSec}; font-size: 13px; line-height: 1.6; }
         .pg-card-subline { margin-top: 7px; color: ${C.textMuted}; font-size: 12px; line-height: 1.4; }
         .pg-mobile-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .pg-meta-item {
@@ -235,7 +217,7 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
           display: flex;
           align-items: flex-start;
           gap: 8px;
-          border-radius: 14px;
+          border-radius: 8px;
           background: ${C.canvas};
           padding: 10px;
           color: ${C.textSec};
@@ -245,7 +227,7 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
         .pg-meta-icon {
           width: 28px;
           height: 28px;
-          border-radius: 10px;
+          border-radius: 8px;
           background: ${C.white};
           color: ${C.primary};
           display: inline-flex;
@@ -253,9 +235,9 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
           justify-content: center;
           flex: 0 0 auto;
         }
-        .pg-meta-label { display: block; margin-bottom: 2px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: ${C.textMuted}; }
-        .pg-meta-item strong { display: block; color: ${C.textSec}; font-size: 12.5px; font-weight: 650; }
-        .pg-cta { height: 42px; border-radius: 13px; background: ${C.whisper}; color: ${C.primary}; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 800; }
+        .pg-meta-label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: ${C.textMuted}; }
+        .pg-meta-item strong { display: block; color: ${C.textSec}; font-size: 13px; font-weight: 650; }
+        .pg-cta { height: 42px; border-radius: 8px; background: ${C.whisper}; color: ${C.primary}; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 800; }
         .pg-cta svg { width: 15px; height: 15px; }
         @media (max-width: 980px) {
           .pg-shell { width: calc(100% - 28px); }
@@ -263,7 +245,7 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
         }
         @media (max-width: 480px) {
           .pg-shell { width: calc(100% - 24px); }
-          .pg-hero { padding: 26px 18px; border-radius: 18px; }
+          .pg-hero { padding: 26px 18px; border-radius: 8px; }
           .pg-hero h1 { font-size: 31px !important; line-height: 1.08 !important; }
           .pg-card-media { min-height: 138px; }
           .pg-card-content { padding: 14px; }
@@ -274,10 +256,10 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
 
       <main className="pg-shell" style={{ paddingBottom: 34 }}>
         <section className="pg-hero">
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", opacity: 0.58, marginBottom: 12 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", opacity: 0.58, marginBottom: 12 }}>
             Admissions 2026
           </div>
-          <h1 style={{ margin: 0, fontSize: 42, letterSpacing: "-1.2px", lineHeight: 1.05 }}>
+          <h1 style={{ margin: 0, fontSize: 42, letterSpacing: "-0.005em", lineHeight: 1.05 }}>
             Postgraduate Programme Browser
           </h1>
           <p style={{ margin: "12px 0 0", maxWidth: 740, fontSize: 15.5, lineHeight: 1.7, color: "rgba(255,255,255,0.72)" }}>
@@ -329,11 +311,11 @@ export function PublicPostgraduateCatalogue({ programmes }: { programmes: Public
           })}
         </section>
 
-        <section style={{ marginTop: 18, borderRadius: 14, border: `1px solid ${C.borderSubtle}`, background: C.white, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <div style={{ fontSize: 12.5, color: C.textSec, lineHeight: 1.6 }}>
+        <section style={{ marginTop: 18, borderRadius: 8, border: `1px solid ${C.borderSubtle}`, background: C.white, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <div style={{ fontSize: 13, color: C.textSec, lineHeight: 1.6 }}>
             {"Application workflow: select programme -> create account -> complete form -> upload documents -> generate RRR -> submit."}
           </div>
-          <Link href="/register" style={{ height: 42, padding: "0 16px", borderRadius: 10, border: "none", background: `linear-gradient(180deg, ${C.medium}, ${C.primary})`, color: C.white, textDecoration: "none", fontWeight: 700, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <Link href="/register" style={{ height: 42, padding: "0 16px", borderRadius: 999, border: "none", background: C.primary, color: C.white, textDecoration: "none", fontWeight: 700, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 8 }}>
             Create Account
             <ArrowRight size={14} />
           </Link>

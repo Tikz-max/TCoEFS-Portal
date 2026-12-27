@@ -90,7 +90,7 @@ export const TableSearch: React.FC<TableSearchProps> = ({
       onFocus={(e) => {
         e.currentTarget.style.borderColor = 'var(--green-primary)';
         e.currentTarget.style.boxShadow =
-          '0 0 0 3px rgba(45, 90, 45, 0.10)';
+          '0 0 0 3px rgba(12,42,28, 0.10)';
       }}
       onBlur={(e) => {
         e.currentTarget.style.borderColor = 'var(--border-default)';

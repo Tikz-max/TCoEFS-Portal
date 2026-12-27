@@ -1,3 +1,4 @@
+import { safeInternalPath } from "@/lib/safe-path";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
@@ -5,20 +6,23 @@ import { createServerClient } from "@supabase/ssr";
  * Route protection map.
  * Keys are path prefixes. Values are the roles allowed to access them.
  * 
+ * A participant account may apply for a programme, join training and take
+ * online courses; the choice made at registration only decides the home page.
+ *
  * IMPORTANT: Only dashboard and user-specific routes are protected.
  * Public catalog/info pages under /training, /elearning, /postgraduate are accessible to all.
  */
 const PROTECTED_ROUTES: Record<string, string[]> = {
-  "/applicant": ["applicant"],
-  "/training/dashboard": ["training_participant"],
-  "/training/register": ["training_participant"],
-  "/training/schedule": ["training_participant"],
-  "/training/materials": ["training_participant"],
-  "/training/payment": ["training_participant"],
-  "/training/certificate": ["training_participant"],
-  "/elearning/dashboard": ["elearning_participant"],
-  "/elearning/course": ["elearning_participant"],
-  "/elearning/certificates": ["elearning_participant"],
+  "/applicant": ["participant"],
+  "/training/dashboard": ["participant"],
+  "/training/register": ["participant"],
+  "/training/schedule": ["participant"],
+  "/training/materials": ["participant"],
+  "/training/payment": ["participant"],
+  "/training/certificate": ["participant"],
+  "/elearning/dashboard": ["participant"],
+  "/elearning/course": ["participant"],
+  "/elearning/certificates": ["participant"],
   "/admin": [
     "admin",
     "admissions_officer",
@@ -35,7 +39,6 @@ const AUTH_ROUTES = [
   "/register",
   "/verify-email",
   "/forgot-password",
-  "/reset-password",
 ];
 
 /** Default redirect after login per role */
@@ -80,13 +83,6 @@ function resolveHome(
   return "/applicant/dashboard";
 }
 
-function safeInternalRedirect(value: string | null): string | null {
-  if (!value) return null;
-  if (!value.startsWith("/")) return null;
-  if (value.startsWith("//")) return null;
-  return value;
-}
-
 function normalizeRedirectPath(path: string): string {
   if (path === "/applicant") return "/applicant/dashboard";
   if (path === "/training") return "/training/dashboard";
@@ -125,9 +121,29 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
+  /**
+   * The role comes from the profile, because people can edit their own
+   * account metadata and it goes stale when staff change someone's role.
+   */
+  const getAccount = async () => {
+    const { data } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("user_id", user!.id)
+      .maybeSingle();
+    return {
+      role: (data as { role: string } | null)?.role,
+      registrationIntent: user!.user_metadata?.registration_intent as
+        | "postgraduate"
+        | "training"
+        | "elearning"
+        | undefined,
+    };
+  };
+
   // Authenticated user hitting an auth page → redirect to their dashboard
   if (user && AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
-    const requestedRedirect = safeInternalRedirect(
+    const requestedRedirect = safeInternalPath(
       request.nextUrl.searchParams.get("redirect")
     );
     if (requestedRedirect) {
@@ -137,12 +153,7 @@ export async function middleware(request: NextRequest) {
       });
     }
 
-    const role = user.user_metadata?.role as string | undefined;
-    const registrationIntent = user.user_metadata?.registration_intent as
-      | "postgraduate"
-      | "training"
-      | "elearning"
-      | undefined;
+    const { role, registrationIntent } = await getAccount();
     const home = resolveHome(role, registrationIntent);
     return NextResponse.redirect(new URL(home, request.url), { status: 303 });
   }
@@ -161,22 +172,13 @@ export async function middleware(request: NextRequest) {
 
   // Role-based access: authenticated but wrong role → redirect to own home
   if (user && isProtected) {
-    const role = user.user_metadata?.role as string | undefined;
-    const registrationIntent = user.user_metadata?.registration_intent as
-      | "postgraduate"
-      | "training"
-      | "elearning"
-      | undefined;
-    const effectiveRole = resolveEffectiveRole(role, registrationIntent);
+    const { role, registrationIntent } = await getAccount();
     const matchedPrefix = Object.keys(PROTECTED_ROUTES).find((prefix) =>
       pathname.startsWith(prefix)
     );
-    if (matchedPrefix && effectiveRole) {
-      const allowedRoles = PROTECTED_ROUTES[matchedPrefix];
-      if (!allowedRoles.includes(effectiveRole)) {
-        const home = resolveHome(role, registrationIntent);
-        return NextResponse.redirect(new URL(home, request.url));
-      }
+    if (matchedPrefix && role && !PROTECTED_ROUTES[matchedPrefix].includes(role)) {
+      const home = resolveHome(role, registrationIntent);
+      return NextResponse.redirect(new URL(home, request.url));
     }
   }
 
