@@ -15,11 +15,11 @@ interface TrainingEmailTemplate {
 const BRAND = {
   name: "TCoEFS Portal",
   institution: "University of Jos",
-  primary: "#2D5A2D",
-  text: "#111B11",
-  textMuted: "#526052",
-  border: "#D8E4D8",
-  canvas: "#F5F9F5",
+  primary: "#0d4a2d",
+  text: "#14201a",
+  textMuted: "#4a5650",
+  border: "#d3dbd6",
+  canvas: "#f3f6f4",
 };
 
 function escapeHtml(input: string): string {

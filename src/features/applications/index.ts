@@ -58,6 +58,8 @@ export interface ApplicantDashboardSnapshot {
   name: string;
   initials: string;
   applicationState: SnapshotState;
+  /** True once the application is with admissions and can no longer be edited. */
+  submitted: boolean;
   currentStep: number;
   requiredDocuments: number;
   uploadedDocuments: number;
@@ -78,6 +80,8 @@ export interface ApplicantDashboardSnapshot {
   paymentId: string | null;
   paymentRrr: string | null;
   paymentAmount: number | null;
+  /** What staff wrote when they turned a receipt down. */
+  paymentNote: string | null;
   receiptUploadedAt: string | null;
   personalDetailsComplete: boolean;
   firstName: string;
@@ -290,7 +294,7 @@ export async function getApplicantDashboardSnapshot(
     ? supabase
         .from("payments")
         .select(
-          "id,status,rrr,amount,receipt_storage_path,receipt_uploaded_at,admin_approved_at"
+          "id,status,rrr,amount,receipt_storage_path,receipt_uploaded_at,admin_approved_at,admin_notes"
         )
         .eq("entity_type", "application")
         .eq("entity_id", application.id)
@@ -378,6 +382,7 @@ export async function getApplicantDashboardSnapshot(
       name: fullName,
       initials,
       applicationState: "start",
+      submitted: false,
       currentStep: 1,
       requiredDocuments: REQUIRED_DOCUMENTS.length,
       uploadedDocuments: 0,
@@ -392,6 +397,7 @@ export async function getApplicantDashboardSnapshot(
       paymentId: null,
       paymentRrr: null,
       paymentAmount: null,
+      paymentNote: null,
       receiptUploadedAt: null,
       personalDetailsComplete: false,
       firstName: profile?.first_name || "",
@@ -419,6 +425,7 @@ export async function getApplicantDashboardSnapshot(
         | "receipt_storage_path"
         | "receipt_uploaded_at"
         | "admin_approved_at"
+        | "admin_notes"
       >
     | null;
   let paymentStatus: ApplicationPaymentStatus = "none";
@@ -453,6 +460,7 @@ export async function getApplicantDashboardSnapshot(
         : application.status === "rejected"
           ? "rejected"
           : "in_progress",
+    submitted: application.status === "review",
     currentStep: progress.currentStep,
     requiredDocuments: REQUIRED_DOCUMENTS.length,
     uploadedDocuments,
@@ -466,7 +474,8 @@ export async function getApplicantDashboardSnapshot(
     paymentStatus,
     paymentId: payment?.id || null,
     paymentRrr: payment?.rrr || null,
-    paymentAmount: payment?.amount || null,
+    paymentAmount: payment ? Number(payment.amount) || null : null,
+    paymentNote: payment?.admin_notes || null,
     receiptUploadedAt: payment?.receipt_uploaded_at || null,
     personalDetailsComplete,
     firstName: profile?.first_name || "",

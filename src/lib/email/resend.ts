@@ -5,6 +5,8 @@ interface SendEmailInput {
   subject: string;
   html: string;
   text: string;
+  /** Address that a reply should go to, when it is not the sender. */
+  replyTo?: string;
 }
 
 function getResendClient(): Resend {
@@ -30,6 +32,7 @@ export async function sendEmailWithResend({
   subject,
   html,
   text,
+  replyTo,
 }: SendEmailInput): Promise<{ success: boolean; error?: string }> {
   try {
     const resend = getResendClient();
@@ -40,6 +43,7 @@ export async function sendEmailWithResend({
       subject,
       html,
       text,
+      ...(replyTo ? { replyTo } : {}),
     });
 
     if (error) {

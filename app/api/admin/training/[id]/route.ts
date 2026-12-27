@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   deleteAdminTrainingProgramme,
@@ -66,9 +67,10 @@ export async function PATCH(
       audience: Array.isArray(body?.audience) ? body.audience.map(String) : undefined,
       contactEmail: typeof body?.contactEmail === "string" ? body.contactEmail : undefined,
       contactPhone: typeof body?.contactPhone === "string" ? body.contactPhone : undefined,
-      feeType: body?.feeType === "tiered" ? "tiered" : "single",
+      feeType: body?.feeType === "tiered" || body?.feeType === "single" ? body.feeType : undefined,
       feeTiers: Array.isArray(body?.feeTiers) ? body.feeTiers : undefined,
     });
+    revalidatePath("/", "layout"); // public pages show the change at once
     return NextResponse.json({ success: true, data });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
@@ -95,6 +97,7 @@ export async function DELETE(
   try {
     const resolved = await params;
     const data = await deleteAdminTrainingProgramme(resolved.id);
+    revalidatePath("/", "layout"); // public pages show the change at once
     return NextResponse.json({ success: true, data });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {

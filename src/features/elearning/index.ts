@@ -312,8 +312,8 @@ export async function updateCourse(
 
   const payload: Partial<CourseRow> = {};
   if (typeof updates.title === "string") {
+    // The slug stays as it is: links and the course fee depend on it.
     payload.title = updates.title;
-    payload.slug = slugify(updates.title) || course.slug;
   }
   if (typeof updates.description === "string") payload.description = updates.description;
   if (typeof updates.thumbnail !== "undefined") payload.thumbnail = updates.thumbnail;
@@ -795,7 +795,6 @@ export async function enrollInCourse(courseId: string) {
       ? await createManualPayment({
           entityType: "elearning_enrollment",
           entityId: enrollment.id,
-          amount: pricing.amount,
         })
       : null;
 
@@ -1125,6 +1124,28 @@ export async function getAdminElearningCourse(courseId: string): Promise<AdminEl
     },
     canDelete: context.role === "admin" || context.role === "super_admin",
   };
+}
+
+/** Quizzes with their correct answers, for the staff who edit them. */
+export async function getAdminCourseQuizzes(courseId: string) {
+  const context = await getElearningAdminContext();
+  const course = await getCourseById(courseId);
+  if (!canCreatorManageCourse({ role: context.role, course: course as CourseRow, userId: context.user.id })) throw new Error("FORBIDDEN");
+  const moduleIds = ((course.modules || []) as ModuleRow[]).map((m) => m.id);
+  if (moduleIds.length === 0) return [];
+  const { data, error } = await adminClient
+    .from("elearning_quizzes")
+    .select("id,module_id,title,passing_score,questions")
+    .in("module_id", moduleIds)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return ((data || []) as QuizRow[]).map((quiz) => ({
+    id: quiz.id,
+    moduleId: quiz.module_id,
+    title: quiz.title,
+    passingScore: quiz.passing_score,
+    questions: (Array.isArray(quiz.questions) ? quiz.questions : []) as unknown as QuizQuestionInput[],
+  }));
 }
 
 export async function getElearningAdminLayoutUser() {

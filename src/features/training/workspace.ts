@@ -1,3 +1,6 @@
+import { userEmails } from "@/lib/supabase/user-emails";
+import { upcoming } from "@/lib/dates";
+import { feeTiersOf } from "@/features/payments/training-fee";
 import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import JSZip from "jszip";
 import { adminClient } from "@/lib/supabase/admin";
@@ -193,10 +196,11 @@ function parseSchedule(raw: string | null): TrainingScheduleDay[] {
   }
 }
 
-function scheduleSummaryFromRaw(raw: string | null) {
-  const parsed = parseSchedule(raw);
-  if (parsed.length === 0) return null;
-  return `${parsed.length} day schedule published`;
+/** "18 May 2027 to 29 May 2027" from the schedule, or the dates typed on the course until there is one. */
+function courseDates(programme: Pick<TrainingProgramRow, "schedule" | "duration_label">) {
+  const dates = parseSchedule(programme.schedule).map((day) => day.date?.trim()).filter(Boolean);
+  if (dates.length > 1) return `${dates[0]} to ${dates[dates.length - 1]}`;
+  return dates[0] || (programme.duration_label ? upcoming(programme.duration_label) : null);
 }
 
 function serializeSchedule(days: TrainingScheduleDay[]) {
@@ -348,27 +352,32 @@ async function getParticipantRegistrationSummaries(userId: string): Promise<Part
       const programme = programmes.get(app.training_id);
       if (!programme) return null;
       const payment = payments.get(app.id) || null;
-      const paymentStatus = derivePaymentStatus(payment);
+      // A course without a fee has nothing to pay.
+      const isFree = !payment && toNumber(programme.fees) <= 0 && feeTiersOf(programme).length === 0;
+      const paymentStatus = isFree ? "successful" : derivePaymentStatus(payment);
       const certificate = certificates.get(programme.id) || null;
       return {
         applicationId: app.id,
         trainingId: programme.id,
         title: programme.title,
-        scheduleSummary: scheduleSummaryFromRaw(programme.schedule),
+        scheduleSummary: courseDates(programme),
         scheduleRaw: programme.schedule,
         venue: programme.venue,
-        fee: toNumber(programme.fees),
+        fee: toNumber(payment?.amount ?? programme.fees),
         trainingStatus: programme.status,
         paymentStatus,
         paymentId: payment?.id || null,
         receiptUploadedAt: payment?.receipt_uploaded_at || null,
         adminNotes: app.admin_notes || payment?.admin_notes || null,
-        portalState: derivePortalState({
-          appStatus: app.status,
-          paymentStatus,
-          trainingStatus: programme.status,
-          certificate,
-        }),
+        portalState:
+          isFree && app.status === "pending"
+            ? "registration_incomplete"
+            : derivePortalState({
+                appStatus: app.status,
+                paymentStatus,
+                trainingStatus: programme.status,
+                certificate,
+              }),
         enrolledAt: app.enrolled_at,
         certificateId: certificate?.id || null,
         certificateNumber: certificate?.certificate_number || null,
@@ -711,6 +720,7 @@ export async function getAdminTrainingDetail(trainingId: string): Promise<AdminT
   }
   const certMap = new Map(((certsResp.data || []) as CertificateRow[]).map((row) => [row.user_id, row]));
   const training = trainingResp.data as TrainingProgramRow;
+  const emails = await userEmails(userIds);
   const paidRegistrations = countPaidRegistrationsByTraining(
     ((paymentsResp.data || []) as PaymentRow[])
       .filter((row) => row.status === "successful")
@@ -761,7 +771,7 @@ export async function getAdminTrainingDetail(trainingId: string): Promise<AdminT
       return {
         id: app.id,
         participantName: profileMap.get(app.user_id) || "Participant",
-        email: null,
+        email: emails.get(app.user_id) || null,
         applicationStatus: app.status,
         paymentStatus,
         portalState: derivePortalState({
@@ -870,6 +880,8 @@ export async function createAdminTrainingProgramme(input: {
   audience?: string[];
   contactEmail?: string | null;
   contactPhone?: string | null;
+  feeType?: "single" | "tiered";
+  feeTiers?: Array<{ label: string; amount: number }>;
 }) {
   const { user } = await getTrainingSuperAdminContext();
   const normalized = normalizeTrainingProgrammeInput(input);
@@ -901,6 +913,8 @@ export async function createAdminTrainingProgramme(input: {
       audience: normalized.audience,
       contact_email: normalized.contactEmail,
       contact_phone: normalized.contactPhone,
+      fee_type: normalized.feeType,
+      fee_tiers: normalized.feeTiers,
       creator_id: user.id,
       schedule: null,
     })
@@ -950,7 +964,7 @@ export async function updateAdminTrainingProgramme(
     description: input.description ?? current.description,
     venue: input.venue ?? current.venue,
     fees: input.fees ?? toNumber(current.fees),
-    capacity: input.capacity ?? current.capacity,
+    capacity: input.capacity === undefined ? current.capacity : input.capacity,
     status: input.status ?? current.status,
     breadcrumbLabel: input.breadcrumbLabel ?? current.breadcrumb_label,
     categoryLabel: input.categoryLabel ?? current.category_label,
@@ -962,6 +976,8 @@ export async function updateAdminTrainingProgramme(
     audience: input.audience ?? current.audience,
     contactEmail: input.contactEmail ?? current.contact_email,
     contactPhone: input.contactPhone ?? current.contact_phone,
+    feeType: input.feeType ?? current.fee_type,
+    feeTiers: input.feeTiers ?? (current.fee_tiers as Array<{ label: string; amount: number }> | null) ?? [],
   });
 
   const existing = await adminClient

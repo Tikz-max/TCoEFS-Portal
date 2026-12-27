@@ -1,32 +1,22 @@
-import { redirect } from "next/navigation";
-import { DashboardLayout } from "@/components/layout/dashboard-layout/DashboardLayout";
-import {
-  getAdminPortalLayoutUser,
-  getPendingCoordinators,
-} from "@/features/admin";
-import { CoordinatorVerificationClient } from "./CoordinatorVerificationClient";
+import type { Metadata } from "next";
+import { forStaff } from "@/components/admin/guard";
+import { ApproveCoordinator } from "@/components/admin/ApproveCoordinator";
+import { RecordList, RecordRow, shortDate } from "@/components/admin/lists";
+import { Page, PageHead } from "@/components/portal/ui";
+import { getPendingCoordinators } from "@/features/admin";
+
+export const metadata: Metadata = { title: "Coordinators" };
 
 export default async function AdminUsersPage() {
-  let user;
-  let coordinators;
-  try {
-    [user, coordinators] = await Promise.all([
-      getAdminPortalLayoutUser(),
-      getPendingCoordinators(),
-    ]);
-  } catch (error) {
-    if (error instanceof Error && error.message === "UNAUTHENTICATED") {
-      redirect("/login?redirect=/admin/users");
-    }
-    if (error instanceof Error && error.message === "FORBIDDEN") {
-      redirect("/admin/dashboard");
-    }
-    throw error;
-  }
-
+  const people = await forStaff("/admin/users", getPendingCoordinators);
   return (
-    <DashboardLayout user={user} activeItem="users">
-      <CoordinatorVerificationClient initialCoordinators={coordinators} />
-    </DashboardLayout>
+    <Page>
+      <PageHead title="Coordinators to approve">New training and e-learning coordinators cannot sign in until an administrator approves them.</PageHead>
+      <RecordList empty="Nobody is waiting for approval.">
+        {people.map((p) => (
+          <RecordRow key={p.userId} title={p.fullName} lines={[p.email, `${p.role === "training_coordinator" ? "Training coordinator" : "E-learning coordinator"}, registered ${shortDate(p.createdAt)}`]} actions={<ApproveCoordinator userId={p.userId} name={p.fullName} />} />
+        ))}
+      </RecordList>
+    </Page>
   );
 }

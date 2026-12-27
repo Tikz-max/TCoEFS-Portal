@@ -1,3 +1,4 @@
+import { feeTiersOf } from "@/features/payments/training-fee";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { getBankTransferConfig } from "@/features/payments";
@@ -60,6 +61,9 @@ export interface TrainingRegistrationSnapshot {
   lastName: string;
   phone: string;
   documentsComplete: boolean;
+  /** Fee groups to choose from. Empty when everyone pays the same. */
+  feeTiers: Array<{ label: string; amount: number }>;
+  registrationStatus: TrainingApplicationRow["status"] | null;
   paymentStatus: TrainingPaymentStatus;
   paymentId: string | null;
   paymentAmount: number | null;
@@ -439,10 +443,25 @@ export async function confirmTrainingDocuments(applicationId?: string | null) {
     };
   }
 
-  const appsTable = supabase.from("training_applications") as any;
-  const { error } = await appsTable.update({ status: "review" }).eq("id", application.id);
+  // Participants have no database permission to change a registration, and the
+  // ownership check above has passed, so the server makes this one change.
+  const { error } = await (adminClient.from("training_applications") as any)
+    .update({ status: "review" })
+    .eq("id", application.id)
+    .eq("user_id", user.id)
+    .eq("status", "pending");
   if (error) throw new Error(error.message);
   return { success: true as const };
+}
+
+async function getProgrammeFees(trainingId: string) {
+  const { data, error } = await (adminClient.from("training_programs") as any)
+    .select("fees,fee_type,fee_tiers")
+    .eq("id", trainingId)
+    .maybeSingle();
+  // Programmes from the built-in list have no database record yet.
+  if (error) return null;
+  return data as Parameters<typeof feeTiersOf>[0];
 }
 
 async function getLatestTrainingPayment(applicationId: string, context?: UserContext) {
@@ -479,7 +498,11 @@ export async function getTrainingRegistrationSnapshot(options: { programmeSlug?:
 
   const personalDetailsComplete = checkProfileCompleteness(profile);
   const documentsComplete = documentsCompleteFromApplication(application);
-  const paymentStatus = derivePaymentStatus(payment);
+  const fees = programme ? await getProgrammeFees(programme.id) : null;
+  const feeTiers = feeTiersOf(fees);
+  // A course without a fee has nothing to pay, so that step counts as done.
+  const isFree = Boolean(programme) && !payment && feeTiers.length === 0 && !(programme!.fees > 0);
+  const paymentStatus = isFree ? "successful" : derivePaymentStatus(payment);
   const progress = getTrainingProgress({
     applicationExists: Boolean(application),
     programmeSelected: Boolean(programme),
@@ -498,6 +521,8 @@ export async function getTrainingRegistrationSnapshot(options: { programmeSlug?:
     programmeSlug: programme?.slug || "",
     programmeSelected: Boolean(programme),
     programmeFee: programme?.fees ?? null,
+    feeTiers,
+    registrationStatus: application?.status || null,
     venue: programme?.venue || null,
     schedule: programme?.schedule || null,
     personalDetailsComplete,

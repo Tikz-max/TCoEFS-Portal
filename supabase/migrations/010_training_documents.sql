@@ -1,3 +1,9 @@
+-- Enum for document types (must exist before the table that uses it)
+DO $$ BEGIN
+  CREATE TYPE training_document_type AS ENUM ('passport_photo', 'id_card', 'consent_form');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
 -- Training participant document uploads
 -- Per build-inventory.md spec: participants upload passport_photo, id_card, consent_form
 -- -----------------------------------------------------------------------------
@@ -15,9 +21,6 @@ CREATE TABLE IF NOT EXISTS training_documents (
 
 COMMENT ON TABLE training_documents IS 'Training participant uploads: passport photo, ID card, consent form';
 COMMENT ON COLUMN training_documents.document_type IS 'passport_photo | id_card | consent_form';
-
--- Enum for document types
-CREATE TYPE training_document_type AS ENUM ('passport_photo', 'id_card', 'consent_form');
 
 -- RLS
 ALTER TABLE training_documents ENABLE ROW LEVEL SECURITY;
@@ -50,14 +53,5 @@ CREATE POLICY training_documents_select_admin ON training_documents
     )
   );
 
--- Admin/service role can insert any documents (for data migrations)
-CREATE POLICY training_documents_insert_admin ON training_documents
-  FOR INSERT USING (true);
-
--- Admin/service role can update any documents
-CREATE POLICY training_documents_update_admin ON training_documents
-  FOR UPDATE USING (true);
-
--- Admin/service role can delete any documents
-CREATE POLICY training_documents_delete_admin ON training_documents
-  FOR DELETE USING (true);
+-- Staff changes go through the service role, which bypasses RLS, so there are
+-- no insert, update or delete policies for them here.

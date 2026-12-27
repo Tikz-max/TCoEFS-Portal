@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   deleteAdminPostgraduateProgramme,
@@ -48,7 +49,14 @@ export async function PATCH(
       outcomes: Array.isArray(body?.outcomes) ? body.outcomes.map(String) : undefined,
       eligibility: typeof body?.eligibility === "string" ? body.eligibility : undefined,
       required_documents: Array.isArray(body?.required_documents) ? body.required_documents.map(String) : undefined,
+      programme_objectives: Array.isArray(body?.programme_objectives) ? body.programme_objectives.map(String) : undefined,
+      core_modules: Array.isArray(body?.core_modules) ? body.core_modules.map(String) : undefined,
+      career_outcomes: Array.isArray(body?.career_outcomes) ? body.career_outcomes.map(String) : undefined,
+      pgd_admission_requirements: typeof body?.pgd_admission_requirements === "string" ? body.pgd_admission_requirements : undefined,
+      msc_admission_requirements: typeof body?.msc_admission_requirements === "string" ? body.msc_admission_requirements : undefined,
+      registration_info: typeof body?.registration_info === "string" ? body.registration_info : undefined,
     });
+    revalidatePath("/", "layout"); // public pages show the change at once
     return NextResponse.json({ success: true, data });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
@@ -71,6 +79,7 @@ export async function DELETE(
   try {
     const resolved = await params;
     const data = await deleteAdminPostgraduateProgramme(resolved.id);
+    revalidatePath("/", "layout"); // public pages show the change at once
     return NextResponse.json({ success: true, data });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {

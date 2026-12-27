@@ -5,12 +5,16 @@ import { z } from "zod";
 
 const adminSupabase = adminClient as any;
 
-async function requireSystemAuth() {
+async function requireAdmin() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error("UNAUTHENTICATED");
+
+  // Mail goes out in the Centre's name to any address, so only administrators may send it.
+  const { data: profile } = await adminSupabase.from("profiles").select("role").eq("user_id", user.id).maybeSingle();
+  if (!["admin", "super_admin"].includes(profile?.role)) throw new Error("FORBIDDEN");
   return user;
 }
 
@@ -71,7 +75,7 @@ const sendEmailSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    await requireSystemAuth();
+    await requireAdmin();
     const input = sendEmailSchema.parse(await request.json());
 
     const builder = emailTemplates[input.template];
@@ -93,6 +97,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
       return NextResponse.json({ success: false, error: "Authentication required." }, { status: 401 });
+    }
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return NextResponse.json({ success: false, error: "Only administrators can send email." }, { status: 403 });
     }
     if (error instanceof z.ZodError) {
       return NextResponse.json({ success: false, error: error.issues[0].message }, { status: 400 });

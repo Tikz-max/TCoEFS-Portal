@@ -24,12 +24,12 @@ interface PaymentEmailTemplate {
 const BRAND = {
   name: "TCoEFS Portal",
   institution: "University of Jos",
-  primary: "#2D5A2D",
-  primaryAlt: "#3D7A3D",
-  text: "#111B11",
-  textMuted: "#526052",
-  border: "#D8E4D8",
-  canvas: "#F5F9F5",
+  primary: "#0d4a2d",
+  primaryAlt: "#0a6b3e",
+  text: "#14201a",
+  textMuted: "#4a5650",
+  border: "#d3dbd6",
+  canvas: "#f3f6f4",
 };
 
 function escapeHtml(input: string): string {
@@ -69,8 +69,8 @@ export function buildPaymentApprovedEmail({
             </tr>
             <tr>
               <td style="padding:24px;">
-                <div style="width:48px;height:48px;border-radius:50%;background:#DCFCE7;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <div style="width:48px;height:48px;border-radius:50%;background:#dcf2e4;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14613a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
                 </div>
@@ -163,7 +163,7 @@ export function buildPaymentRejectedEmail({
             </tr>
             <tr>
               <td style="padding:24px;">
-                <div style="width:48px;height:48px;border-radius:50%;background:#FEE2E2;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <div style="width:48px;height:48px;border-radius:50%;background:#fde8e8;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#991B1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -197,9 +197,9 @@ export function buildPaymentRejectedEmail({
                     </td>
                   </tr>
                 </table>
-                <div style="background:#FEF3C7;border-radius:8px;padding:16px;margin:20px 0;">
-                  <div style="font-size:11px;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Reason</div>
-                  <p style="margin:0;font-size:13px;color:#92400E;line-height:1.5;">${safeReason}</p>
+                <div style="background:#fbf0d4;border-radius:8px;padding:16px;margin:20px 0;">
+                  <div style="font-size:11px;font-weight:700;color:#865a05;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Reason</div>
+                  <p style="margin:0;font-size:13px;color:#865a05;line-height:1.5;">${safeReason}</p>
                 </div>
                 <p style="margin:0;font-size:13px;line-height:1.6;color:${BRAND.textMuted};">
                   Please contact the Admissions Office or resubmit your payment receipt with correct details.

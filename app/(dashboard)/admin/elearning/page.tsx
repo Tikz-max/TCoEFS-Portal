@@ -1,44 +1,36 @@
-import { redirect } from "next/navigation";
-import { DashboardLayout } from "@/components/layout/dashboard-layout/DashboardLayout";
-import { AdminElearningCourseManager } from "@/components/admin/elearning/AdminElearningCourseManager";
-import {
-  getAdminElearningCourses,
-  getElearningAdminLayoutUser,
-} from "@/features/elearning";
+import type { Metadata } from "next";
+import { CreatePanel } from "@/components/admin/CreatePanel";
+import { DeleteRecord } from "@/components/admin/DeleteRecord";
+import { CourseDetailsForm } from "@/components/admin/elearning/CourseDetailsForm";
+import { forStaff } from "@/components/admin/guard";
+import { RecordList, RecordRow } from "@/components/admin/lists";
+import { COURSE_STATUS } from "@/components/admin/status";
+import { Page, PageHead } from "@/components/portal/ui";
+import { Tag } from "@/components/site/ui";
+import { getAdminElearningCourses } from "@/features/elearning";
+
+export const metadata: Metadata = { title: "Online courses" };
 
 export default async function AdminElearningPage() {
-  let user;
-  let courses;
-  try {
-    [user, courses] = await Promise.all([
-      getElearningAdminLayoutUser(),
-      getAdminElearningCourses(),
-    ]);
-  } catch (error) {
-    if (error instanceof Error && error.message === "UNAUTHENTICATED") {
-      redirect("/login?redirect=/admin/elearning");
-    }
-    if (error instanceof Error && error.message === "FORBIDDEN") {
-      redirect("/admin/dashboard");
-    }
-    throw error;
-  }
-
+  const courses = await forStaff("/admin/elearning", getAdminElearningCourses);
   return (
-    <DashboardLayout user={user} activeItem="elearning">
-      <div style={{ display: "grid", gap: 18, padding: "24px 24px 40px" }}>
-        <section style={{ background: "var(--bg-surface-default)", boxShadow: "var(--elevation-2)", borderRadius: 20, padding: 22 }}>
-          <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--text-muted)" }}>
-            E-learning workspace
-          </div>
-          <h1 style={{ margin: "8px 0 0", fontSize: 30, color: "var(--text-primary)" }}>E-learning courses</h1>
-          <p style={{ margin: "10px 0 0", color: "var(--text-secondary)", lineHeight: 1.7, maxWidth: 760 }}>
-            Use this live workspace to create, edit, and delete e-learning courses without dropping back into the old mock admin screens.
-          </p>
-        </section>
-
-        <AdminElearningCourseManager courses={courses} />
-      </div>
-    </DashboardLayout>
+    <Page>
+      <PageHead title="Online courses">Open a course to add modules and quizzes.</PageHead>
+      <CreatePanel label="Add a course">
+        <CourseDetailsForm />
+      </CreatePanel>
+      <RecordList empty="No online courses yet.">
+        {courses.map((c) => (
+          <RecordRow
+            key={c.id}
+            title={c.title}
+            href={`/admin/elearning/${c.id}`}
+            lines={[`${c.moduleCount} modules, ${c.quizCount} quizzes, ${c.enrollmentCount} learners`, `By ${c.creatorName}`]}
+            tag={<Tag tone={COURSE_STATUS[c.status].tone}>{COURSE_STATUS[c.status].label}</Tag>}
+            actions={c.canDelete ? <DeleteRecord url={`/api/elearning/courses/${c.id}`} name={c.title} /> : undefined}
+          />
+        ))}
+      </RecordList>
+    </Page>
   );
 }

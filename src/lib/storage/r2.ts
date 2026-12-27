@@ -15,6 +15,8 @@ import { S3Client } from "@aws-sdk/client-s3";
  *   PRIVATE_R2_SECRET_ACCESS_KEY — R2 API token secret key
  *   PRIVATE_R2_BUCKET_NAME       — bucket name (e.g. tcoefs-portal-private)
  *
+ * Without them the clients below are null and each upload reports that storage is not set up.
+ *
  * Optional for public assets:
  *   PUBLIC_R2_ENDPOINT, PUBLIC_R2_ACCESS_KEY_ID, PUBLIC_R2_SECRET_ACCESS_KEY, PUBLIC_R2_BUCKET_NAME, PUBLIC_R2_PUBLIC_URL
  */
@@ -32,12 +34,6 @@ const hasPrivateR2Config = !!(
   process.env.PRIVATE_R2_SECRET_ACCESS_KEY &&
   process.env.PRIVATE_R2_BUCKET_NAME
 );
-
-if (!hasPrivateR2Config && !hasPublicR2Config) {
-  throw new Error(
-    "No R2 configuration found. Set PRIVATE_R2_* env vars for sensitive uploads, or PUBLIC_R2_* for non-sensitive uploads."
-  );
-}
 
 /**
  * Private R2 client for sensitive documents (payment receipts, certificates, application docs).

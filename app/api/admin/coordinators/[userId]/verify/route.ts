@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
+import { userEmails } from "@/lib/supabase/user-emails";
 import { sendEmailWithResend } from "@/lib/email/resend";
 
 const PRIVILEGED_ROLES = new Set(["admin", "super_admin"]);
@@ -31,7 +32,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ us
 
     const { data: target, error: targetError } = await (adminClient
       .from("profiles")
-      .select("user_id,first_name,last_name,role,verification_status,users!inner(email)")
+      .select("user_id,first_name,last_name,role,verification_status")
       .eq("user_id", userId)
       .maybeSingle() as any);
 
@@ -54,7 +55,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ us
       .eq("user_id", userId) as any);
     if (updateError) throw new Error(updateError.message);
 
-    const recipientEmail = target.users?.email;
+    const recipientEmail = (await userEmails([userId])).get(userId);
     if (recipientEmail) {
       const coordinatorName = `${target.first_name || ""} ${target.last_name || ""}`.trim() || "Coordinator";
       const roleLabel =

@@ -17,7 +17,7 @@ import type { Database } from "@/types/database.types";
  * - Expose SUPABASE_SERVICE_ROLE_KEY to the browser
  * - Use this for regular user data reads/writes (use the server client instead)
  *
- * The client is instantiated once per module load (singleton pattern).
+ * The client is created on first use, so a build does not need the keys.
  * Route Handlers and Server Actions that need admin access import this directly.
  *
  * Usage:
@@ -25,32 +25,24 @@ import type { Database } from "@/types/database.types";
  *   const { data } = await adminClient.from("payments").update({ status: "verified" }).eq("id", id);
  */
 
-if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  throw new Error(
-    "SUPABASE_SERVICE_ROLE_KEY is not set. " +
-      "This is required for admin operations. " +
-      "Check your .env.local file."
-  );
+type AdminClient = ReturnType<typeof createClient<Database>>;
+let client: AdminClient | undefined;
+
+function getClient(): AdminClient {
+  if (client) return client;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url) throw new Error("NEXT_PUBLIC_SUPABASE_URL is not set.");
+  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
+  // Server-only: it must never store or refresh a user session.
+  client = createClient<Database>(url, key, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
+  return client;
 }
 
-if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-  throw new Error(
-    "NEXT_PUBLIC_SUPABASE_URL is not set. Check your .env.local file."
-  );
-}
-
-export const adminClient = createClient<Database>(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  {
-    auth: {
-      /**
-       * Disable automatic session persistence for the admin client.
-       * It is a server-only singleton and must never manage user sessions.
-       */
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false,
-    },
-  }
-);
+export const adminClient = new Proxy({} as AdminClient, {
+  get(_target, name) {
+    const real = getClient();
+    const value = Reflect.get(real, name, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});

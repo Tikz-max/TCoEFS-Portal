@@ -1,70 +1,53 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { DashboardLayout } from "@/components/layout/dashboard-layout/DashboardLayout";
-import {
-  getAdminPortalLayoutUser,
-  getAdminWorkspaceCards,
-} from "@/features/admin";
+import { ArrowRight } from "lucide-react";
+import { forStaff } from "@/components/admin/guard";
+import { Page, PageHead } from "@/components/portal/ui";
+import { getAdminWorkspaceCards } from "@/features/admin";
+
+export const metadata: Metadata = { title: "Staff dashboard" };
 
 export default async function AdminDashboardPage() {
-  let user;
-  let cards;
-  try {
-    [user, cards] = await Promise.all([
-      getAdminPortalLayoutUser(),
-      getAdminWorkspaceCards(),
-    ]);
-  } catch (error) {
-    if (error instanceof Error && error.message === "UNAUTHENTICATED") {
-      redirect("/login?redirect=/admin/dashboard");
-    }
-    if (error instanceof Error && error.message === "FORBIDDEN") {
-      redirect("/login");
-    }
-    throw error;
-  }
+  const cards = await forStaff("/admin/dashboard", getAdminWorkspaceCards);
+  const waiting = cards.filter((c) => c.waiting);
+  const rest = cards.filter((c) => !c.waiting);
 
   return (
-    <DashboardLayout user={user} activeItem="dashboard">
-      <div style={{ display: "grid", gap: 18, padding: "24px 24px 40px" }}>
-        <section style={{ background: "var(--bg-surface-default)", boxShadow: "var(--elevation-2)", borderRadius: 20, padding: 22 }}>
-          <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--text-muted)" }}>
-            Admin workspace
-          </div>
-          <h1 style={{ margin: "8px 0 0", fontSize: 30, color: "var(--text-primary)" }}>
-            Dashboard overview
-          </h1>
-          <p style={{ margin: "10px 0 0", color: "var(--text-secondary)", lineHeight: 1.7, maxWidth: 760 }}>
-            Key metrics and quick access to manage pending approvals, applications, and portal content.
-          </p>
+    <Page>
+      <PageHead title="Dashboard" />
+      {waiting.length > 0 && (
+        <section aria-labelledby="waiting">
+          <h2 id="waiting" className="mb-3 text-[1.125rem] font-bold text-forest">
+            Waiting for you
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {waiting.map((c) => (
+              <li key={c.title}>
+                <Link href={c.href} className={`flex h-full flex-col rounded-[8px] border p-5 ${c.count > 0 ? "border-forest bg-forest text-white hover:bg-leaf" : "border-line bg-white text-stone hover:bg-mist"}`}>
+                  <span className={`text-[2.25rem] font-bold leading-none tabular-nums ${c.count > 0 ? "text-lime" : "text-forest"}`}>{c.count}</span>
+                  <span className="mt-3 font-semibold leading-snug">{c.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
-
-        <section style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
-          {cards.map((card) => (
-            <Link
-              key={`${card.title}-${card.href}`}
-              href={card.href}
-              style={{
-                textDecoration: "none",
-                background: "var(--bg-surface-default)",
-                boxShadow: "var(--elevation-2)",
-                borderRadius: 20,
-                padding: 20,
-                display: "grid",
-                gap: 12,
-                color: "inherit",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>{card.title}</div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "var(--green-primary)", whiteSpace: "nowrap" }}>{card.stat}</div>
-              </div>
-              <div style={{ color: "var(--text-secondary)", lineHeight: 1.6, fontSize: 14 }}>{card.description}</div>
-              <div style={{ color: "var(--green-primary)", fontSize: 13, fontWeight: 700 }}>Open workspace</div>
-            </Link>
+      )}
+      <section aria-labelledby="manage" className={waiting.length > 0 ? "mt-10" : ""}>
+        <h2 id="manage" className="mb-3 text-[1.125rem] font-bold text-forest">
+          Manage
+        </h2>
+        <ul className="divide-y divide-line rounded-[8px] border border-line bg-white px-5 sm:px-6">
+          {rest.map((c) => (
+            <li key={c.title}>
+              <Link href={c.href} className="group flex min-h-16 items-center gap-4 py-3 hover:text-leaf">
+                <span className="flex-1 font-bold">{c.title}</span>
+                <span className="font-semibold tabular-nums text-stone">{c.count}</span>
+                <ArrowRight aria-hidden="true" className="size-4 text-pine" />
+              </Link>
+            </li>
           ))}
-        </section>
-      </div>
-    </DashboardLayout>
+        </ul>
+      </section>
+    </Page>
   );
 }

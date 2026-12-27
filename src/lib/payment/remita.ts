@@ -34,11 +34,25 @@ import { env } from "@/lib/utils/env";
 
 // ─── Environment ──────────────────────────────────────────────────────────────
 
-const MERCHANT_ID = env("REMITA_MERCHANT_ID");
-const SERVICE_TYPE_ID = env("REMITA_SERVICE_TYPE_ID");
-const API_KEY = env("REMITA_API_KEY");
-const SECRET_KEY = env("REMITA_SECRET_KEY");
-const BASE_URL = env("REMITA_BASE_URL");
+// Read when used, not on import: fees are paid by bank transfer at the moment,
+// so the portal has to build and run without Remita keys.
+const config = {
+  get merchantId() {
+    return env("REMITA_MERCHANT_ID");
+  },
+  get serviceTypeId() {
+    return env("REMITA_SERVICE_TYPE_ID");
+  },
+  get apiKey() {
+    return env("REMITA_API_KEY");
+  },
+  get secretKey() {
+    return env("REMITA_SECRET_KEY");
+  },
+  get baseUrl() {
+    return env("REMITA_BASE_URL");
+  },
+};
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -124,7 +138,7 @@ function generateRRRHash(
   orderId: string,
   amount: string
 ): string {
-  const input = `${MERCHANT_ID}${SERVICE_TYPE_ID}${orderId}${amount}${API_KEY}`;
+  const input = `${config.merchantId}${config.serviceTypeId}${orderId}${amount}${config.apiKey}`;
   return crypto.createHash("sha512").update(input).digest("hex");
 }
 
@@ -135,7 +149,7 @@ function generateRRRHash(
  *   SHA512( merchantId + rrr + apiKey )
  */
 function generateStatusHash(rrr: string): string {
-  const input = `${MERCHANT_ID}${rrr}${API_KEY}`;
+  const input = `${config.merchantId}${rrr}${config.apiKey}`;
   return crypto.createHash("sha512").update(input).digest("hex");
 }
 
@@ -153,7 +167,7 @@ function generateStatusHash(rrr: string): string {
 export function verifyWebhookSignature(payload: RemitaWebhookPayload): boolean {
   const expected = crypto
     .createHash("sha512")
-    .update(`${payload.rrr}${payload.amount}${MERCHANT_ID}${SECRET_KEY}`)
+    .update(`${payload.rrr}${payload.amount}${config.merchantId}${config.secretKey}`)
     .digest("hex");
 
   return crypto.timingSafeEqual(
@@ -207,10 +221,10 @@ export async function generateRRR(
 
   const hash = generateRRRHash(orderId, amount);
 
-  const url = `${BASE_URL}/echannelsvc/merchant/api/paymentinit`;
+  const url = `${config.baseUrl}/echannelsvc/merchant/api/paymentinit`;
 
   const payload = {
-    serviceTypeId: SERVICE_TYPE_ID,
+    serviceTypeId: config.serviceTypeId,
     orderId,
     amount,
     payerName,
@@ -223,7 +237,7 @@ export async function generateRRR(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `remitaConsumerKey=${MERCHANT_ID},remitaConsumerToken=${hash}`,
+      Authorization: `remitaConsumerKey=${config.merchantId},remitaConsumerToken=${hash}`,
     },
     body: JSON.stringify(payload),
   });
@@ -278,13 +292,13 @@ export async function verifyPaymentByRRR(
 ): Promise<PaymentStatusResult> {
   const hash = generateStatusHash(rrr);
 
-  const url = `${BASE_URL}/echannelsvc/${MERCHANT_ID}/${rrr}/${hash}/orderstatus.reg`;
+  const url = `${config.baseUrl}/echannelsvc/${config.merchantId}/${rrr}/${hash}/orderstatus.reg`;
 
   const response = await fetch(url, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `remitaConsumerKey=${MERCHANT_ID},remitaConsumerToken=${hash}`,
+      Authorization: `remitaConsumerKey=${config.merchantId},remitaConsumerToken=${hash}`,
     },
   });
 

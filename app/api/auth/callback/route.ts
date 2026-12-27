@@ -1,3 +1,4 @@
+import { safeInternalPath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -6,21 +7,24 @@ import type { NextRequest } from "next/server";
  * Auth Callback Route Handler
  * 
  * Handles Supabase Auth callback after:
- * - Email confirmation
- * - Password reset
- * - OAuth provider redirect
+ * - Email confirmation and sign-in links (token_hash)
+ * - OAuth provider redirect (code)
  * 
- * Exchanges code for session and redirects to appropriate dashboard
+ * Opens the session and redirects to appropriate dashboard
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/";
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type") === "signup" ? "signup" : "magiclink";
+  const next = safeInternalPath(searchParams.get("next")) ?? "/";
 
-  if (code) {
+  if (code || tokenHash) {
     const supabase = await createClient();
 
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = tokenHash
+      ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+      : await supabase.auth.exchangeCodeForSession(code!);
 
     if (error) {
       console.error("Auth callback error:", error);

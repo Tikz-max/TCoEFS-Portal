@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { issueTrainingCertificate } from "@/features/certificates";
 import {
   confirmTrainingRegistration,
   rejectTrainingRegistration,
@@ -11,6 +12,11 @@ export async function POST(request: Request) {
 
     if (action === "confirm") {
       await confirmTrainingRegistration(registrationId);
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "certificate") {
+      await issueTrainingCertificate(registrationId);
       return NextResponse.json({ success: true });
     }
 
@@ -32,6 +38,9 @@ export async function POST(request: Request) {
         { success: false, error: "Admin access required." },
         { status: 403 }
       );
+    }
+    if (error instanceof Error && error.message === "Certificates are for confirmed places on a completed course.") {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
     }
     console.error("Training registration action error:", error);
     return NextResponse.json(

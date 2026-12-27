@@ -1,3 +1,4 @@
+import { userEmails } from "@/lib/supabase/user-emails";
 import type { LayoutUser } from "@/components/layout/types";
 import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -14,8 +15,9 @@ const ADMIN_ROLES = new Set([
 export interface AdminWorkspaceCard {
   title: string;
   href: string;
-  description: string;
-  stat: string;
+  count: number;
+  /** True when the number is work for staff to do. */
+  waiting: boolean;
 }
 
 function initialsFromName(name: string) {
@@ -105,15 +107,16 @@ export async function getAdminWorkspaceCards(): Promise<AdminWorkspaceCard[]> {
     adminClient
       .from("applications")
       .select("id", { count: "exact", head: true })
-      .in("status", ["pending", "review"]),
+      .eq("status", "review"),
     adminClient
       .from("training_applications")
       .select("id", { count: "exact", head: true })
-      .in("status", ["pending", "review"]),
+      .eq("status", "review"),
     adminClient
       .from("payments")
       .select("id", { count: "exact", head: true })
-      .eq("status", "pending"),
+      .eq("status", "pending")
+      .not("receipt_uploaded_at", "is", null),
     adminClient
       .from("applications")
       .select("id", { count: "exact", head: true })
@@ -125,78 +128,32 @@ export async function getAdminWorkspaceCards(): Promise<AdminWorkspaceCard[]> {
   ]);
 
   const cards: AdminWorkspaceCard[] = [];
+  const isAdmin = profile.role === "admin" || profile.role === "super_admin";
+  const n = (r: { count: number | null }) => r.count || 0;
 
-  if (profile.role === "admin" || profile.role === "super_admin") {
-    cards.push({
-      title: "Pending applications",
-      href: "/admin/applications",
-      description: "Postgraduate applications awaiting review",
-      stat: `${pendingPgApplications.count || 0} pending`,
-    });
-
-    cards.push({
-      title: "Approved applications",
-      href: "/admin/applications",
-      description: "Admitted postgraduate students",
-      stat: `${paidPgApplications.count || 0} approved`,
-    });
-
-    cards.push({
-      title: "Coordinator verification",
-      href: "/admin/users",
-      description: "Approve newly registered coordinators",
-      stat: `${pendingCoordinators.count || 0} pending`,
-    });
+  // Work that is waiting comes first, then the catalogues.
+  if (isAdmin || profile.role === "admissions_officer") {
+    cards.push({ title: "Applications to decide", href: "/admin/applications?status=review", count: n(pendingPgApplications), waiting: true });
   }
-
-  if (profile.role === "admin" || profile.role === "super_admin" || profile.role === "admissions_officer") {
-    cards.push({
-      title: "Postgraduate programmes",
-      href: "/admin/postgraduate",
-      description: "Edit catalogue entries",
-      stat: `${postgraduateProgrammes.count || 0} programmes`,
-    });
+  if (isAdmin) {
+    cards.push({ title: "Receipts to check", href: "/admin/payments?status=pending_approval", count: n(pendingPayments), waiting: true });
   }
-
-  if (profile.role === "admin" || profile.role === "super_admin" || profile.role === "training_coordinator") {
-    cards.push({
-      title: "Training registrations",
-      href: "/admin/training/registrations",
-      description: "Participant registrations awaiting review",
-      stat: `${pendingTrainingRegs.count || 0} pending`,
-    });
-
-    cards.push({
-      title: "Confirmed trainings",
-      href: "/admin/training",
-      description: "Registered participants",
-      stat: `${paidTrainingRegs.count || 0} confirmed`,
-    });
-
-    cards.push({
-      title: "Training programmes",
-      href: "/admin/training",
-      description: "Edit catalogue details",
-      stat: `${trainingPrograms.count || 0} programmes`,
-    });
+  if (isAdmin || profile.role === "training_coordinator") {
+    cards.push({ title: "Training registrations to confirm", href: "/admin/training/registrations", count: n(pendingTrainingRegs), waiting: true });
   }
-
-  if (profile.role === "admin" || profile.role === "super_admin" || profile.role === "e_learning_coordinator") {
-    cards.push({
-      title: "E-learning courses",
-      href: "/admin/elearning",
-      description: "Create, edit, and remove courses",
-      stat: `${elearningCourses.count || 0} courses`,
-    });
+  if (isAdmin) {
+    cards.push({ title: "Coordinators to approve", href: "/admin/users", count: n(pendingCoordinators), waiting: true });
   }
-
-  if (profile.role === "admin" || profile.role === "super_admin") {
-    cards.push({
-      title: "Payments",
-      href: "/admin/payments",
-      description: "Pending payment verification",
-      stat: `${pendingPayments.count || 0} pending`,
-    });
+  if (isAdmin || profile.role === "admissions_officer") {
+    cards.push({ title: "Postgraduate programmes", href: "/admin/postgraduate", count: n(postgraduateProgrammes), waiting: false });
+    cards.push({ title: "Approved applicants", href: "/admin/applications?status=approved", count: n(paidPgApplications), waiting: false });
+  }
+  if (isAdmin || profile.role === "training_coordinator") {
+    cards.push({ title: "Training courses", href: "/admin/training", count: n(trainingPrograms), waiting: false });
+    cards.push({ title: "Confirmed training places", href: "/admin/training/registrations", count: n(paidTrainingRegs), waiting: false });
+  }
+  if (isAdmin || profile.role === "e_learning_coordinator") {
+    cards.push({ title: "Online courses", href: "/admin/elearning", count: n(elearningCourses), waiting: false });
   }
 
   return cards;
@@ -211,7 +168,8 @@ export interface PendingCoordinator {
 }
 
 export async function getPendingCoordinators(): Promise<PendingCoordinator[]> {
-  await getAdminPortalContext();
+  const { profile: viewer } = await getAdminPortalContext();
+  if (viewer.role !== "admin" && viewer.role !== "super_admin") throw new Error("FORBIDDEN");
 
   const { data: pendingProfiles, error: profilesError } = await adminClient
     .from("profiles")
@@ -225,14 +183,7 @@ export async function getPendingCoordinators(): Promise<PendingCoordinator[]> {
   const userIds = (pendingProfiles || []).map((p: any) => p.user_id);
   if (userIds.length === 0) return [];
 
-  const { data: authUsers, error: authError } = await adminClient
-    .from("users")
-    .select("id,email")
-    .in("id", userIds);
-
-  if (authError) throw new Error(authError.message);
-
-  const userEmailMap = new Map((authUsers || []).map((u: any) => [u.id, u.email]));
+  const userEmailMap = await userEmails(userIds);
 
   return (pendingProfiles || []).map((item: any) => ({
     userId: item.user_id,
@@ -286,7 +237,8 @@ export async function getAdminApplications(options?: {
   status?: string;
   search?: string;
 }): Promise<AdminApplicationListItem[]> {
-  await getAdminPortalContext();
+  const { profile: viewer } = await getAdminPortalContext();
+  if (!["admin", "super_admin", "admissions_officer"].includes(viewer.role)) throw new Error("FORBIDDEN");
 
   let query = (adminClient
     .from("applications")
@@ -295,9 +247,6 @@ export async function getAdminApplications(options?: {
 
   if (options?.status && options.status !== "all") {
     query = query.eq("status", options.status);
-  }
-  if (options?.search) {
-    query = query.or(`programme_id.ilike.%${options.search}%`);
   }
 
   const { data: applications, error } = await query;
@@ -332,7 +281,8 @@ export async function getAdminApplications(options?: {
     (programmesResult.data || []).map((p: any) => [p.slug, p.title])
   );
 
-  return applications.map((app: any) => {
+  const search = (options?.search || "").trim().toLowerCase();
+  const list: AdminApplicationListItem[] = applications.map((app: any) => {
     const profile = profileMap.get(app.user_id) as { firstName: string; lastName: string } | undefined;
     return {
       id: app.id,
@@ -347,6 +297,8 @@ export async function getAdminApplications(options?: {
       createdAt: app.created_at,
     };
   });
+  if (!search) return list;
+  return list.filter((a) => [a.applicantName, a.applicantEmail, a.programmeTitle].join(" ").toLowerCase().includes(search));
 }
 
 export async function getAdminApplicationDetail(

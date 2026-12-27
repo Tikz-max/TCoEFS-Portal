@@ -11,11 +11,15 @@ import {
   validateUpload,
 } from "@/lib/storage/upload";
 import { PRIVATE_R2_BUCKET, privateR2Client } from "@/lib/storage/r2";
+import { userEmails } from "@/lib/supabase/user-emails";
 import { sendEmailWithResend } from "@/lib/email/resend";
 import {
   buildPaymentApprovedEmail,
   buildPaymentRejectedEmail,
 } from "@/lib/email/payment-templates";
+import { getCoursePricing } from "@/features/elearning/access";
+import { applicationFee, getPostgraduateProgrammeOptions } from "@/features/postgraduate/catalogue";
+import { trainingFee } from "./training-fee";
 import type { Database } from "@/types/database.types";
 
 type PaymentRow = Database["public"]["Tables"]["payments"]["Row"];
@@ -32,21 +36,12 @@ type ElearningEnrollmentRow =
 type ElearningCourseRow =
   Database["public"]["Tables"]["elearning_courses"]["Row"];
 
-const DEFAULT_APPLICATION_FEE = 25000;
 const ALLOWED_ADMIN_ROLES = new Set([
   "admissions_officer",
   "training_coordinator",
   "admin",
   "super_admin",
 ]);
-
-const PROGRAMME_TITLES: Record<string, string> = {
-  "msc-food-science-technology": "M.Sc. Food Science & Technology",
-  "msc-agricultural-science": "M.Sc. Agricultural Science",
-  "msc-environmental-resource-management":
-    "M.Sc. Environmental Resource Management",
-  "msc-agricultural-economics": "M.Sc. Agricultural Economics",
-};
 
 const FALLBACK_BANK_CONFIG = {
   bankName: "Access Bank PLC",
@@ -134,11 +129,6 @@ async function getLatestApplicationForUser(
   return data as ApplicationRow | null;
 }
 
-function resolveProgrammeNameFromSlug(slug: string | null): string {
-  if (!slug) return "Postgraduate Application";
-  return PROGRAMME_TITLES[slug] || slug;
-}
-
 function toNumber(value: number | string | null | undefined) {
   if (typeof value === "number") return value;
   if (typeof value === "string") {
@@ -213,9 +203,10 @@ async function resolveEntityProgrammeNames(payments: PaymentRow[]) {
 
     if (error) throw new Error(error.message);
 
+    const titles = new Map((await getPostgraduateProgrammeOptions()).map((p) => [p.slug, p.label]));
     (data || []).forEach((row) => {
       const app = row as Pick<ApplicationRow, "id" | "programme_id">;
-      entityTypeToName.set(app.id, resolveProgrammeNameFromSlug(app.programme_id));
+      entityTypeToName.set(app.id, titles.get(app.programme_id) || app.programme_id);
     });
   }
 
@@ -378,18 +369,69 @@ async function resolveEntityIdForCreate(input: {
   throw new Error("Entity ID is required for this payment type.");
 }
 
+/** Works out what is owed from the records, never from what the browser sends. */
+async function amountDue(input: {
+  entityType: PaymentRow["entity_type"];
+  entityId: string;
+  userId: string;
+  feeTier?: string;
+}): Promise<number> {
+  const owned = async (table: string, columns: string) => {
+    const { data, error } = await (adminClient.from(table as "applications") as any)
+      .select(columns)
+      .eq("id", input.entityId)
+      .eq("user_id", input.userId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("This payment does not match one of your records.");
+    return data;
+  };
+
+  if (input.entityType === "application") {
+    const application = await owned("applications", "programme_id");
+    const programmes = await getPostgraduateProgrammeOptions();
+    const fee = programmes.find((p) => p.slug === application.programme_id)?.fees;
+    return applicationFee(fee);
+  }
+
+  if (input.entityType === "training_application") {
+    const registration = await owned("training_applications", "training_id");
+    const { data, error } = await (adminClient.from("training_programs") as any)
+      .select("fees,fee_type,fee_tiers")
+      .eq("id", registration.training_id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return trainingFee(data, input.feeTier);
+  }
+
+  const enrolment = await owned("elearning_enrollments", "course_id");
+  const { data, error } = await (adminClient.from("elearning_courses") as any)
+    .select("slug")
+    .eq("id", enrolment.course_id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return getCoursePricing(data?.slug || "").amount;
+}
+
 export async function createManualPayment(input: {
   entityType: PaymentRow["entity_type"];
   entityId?: string;
-  amount: number;
+  /** Label of the fee group chosen, for training with more than one fee. */
+  feeTier?: string;
 }) {
-  const amount = input.amount || DEFAULT_APPLICATION_FEE;
   const { user } = await getCurrentUserContext();
   const entityId = await resolveEntityIdForCreate({
     entityType: input.entityType,
     entityId: input.entityId,
     userId: user.id,
   });
+  const amount = await amountDue({
+    entityType: input.entityType,
+    entityId,
+    userId: user.id,
+    feeTier: input.feeTier,
+  });
+  if (!(amount > 0)) throw new Error("There is nothing to pay for this.");
 
   const paymentsTable = adminClient.from("payments") as any;
 
@@ -403,9 +445,15 @@ export async function createManualPayment(input: {
   if (existingError) throw new Error(existingError.message);
   if (existingPayment) {
     const payment = existingPayment as PaymentRow;
+    // The fee can still change until a receipt is waiting for a decision.
+    const open = ["pending_receipt", "failed"].includes(derivePaymentStatus(payment));
+    if (open && toNumber(payment.amount) !== amount) {
+      const { error } = await paymentsTable.update({ amount }).eq("id", payment.id);
+      if (error) throw new Error(error.message);
+    }
     return {
       paymentId: payment.id,
-      amount: toNumber(payment.amount),
+      amount: open ? amount : toNumber(payment.amount),
       status: payment.status,
       createdAt: payment.created_at,
       reused: true,
@@ -682,11 +730,12 @@ export async function approvePayment(input: {
 
   const { data: profile } = await adminClient
     .from("profiles")
-    .select("first_name,last_name,email")
+    .select("first_name,last_name")
     .eq("user_id", paymentRow.user_id)
-    .maybeSingle() as { data: { first_name: string; last_name: string; email: string } | null };
+    .maybeSingle() as { data: { first_name: string; last_name: string } | null };
+  const email = (await userEmails([paymentRow.user_id])).get(paymentRow.user_id);
 
-  if (profile?.email) {
+  if (profile && email) {
     const paidAt = paymentRow.payment_date
       ? new Date(paymentRow.payment_date).toLocaleDateString("en-GB", {
           day: "2-digit",
@@ -699,17 +748,16 @@ export async function approvePayment(input: {
           year: "numeric",
         });
 
-    const emailResult = await sendEmailWithResend({
-      to: profile.email,
+    await sendEmailWithResend({
+      to: email,
       ...buildPaymentApprovedEmail({
-        recipientEmail: profile.email,
+        recipientEmail: email,
         recipientName: `${profile.first_name} ${profile.last_name}`.trim(),
         applicationRef: (paymentRow as any).reference || paymentId.slice(0, 12).toUpperCase(),
         amount: `₦${(paymentRow.amount || 0).toLocaleString()}`,
         paidAt,
       }),
     });
-    console.log("[approvePayment] Email result:", emailResult);
   }
 
   return { success: true, paymentId };
@@ -755,11 +803,12 @@ export async function rejectPayment(input: {
 
   const { data: profile } = await adminClient
     .from("profiles")
-    .select("first_name,last_name,email")
+    .select("first_name,last_name")
     .eq("user_id", paymentRow.user_id)
-    .maybeSingle() as { data: { first_name: string; last_name: string; email: string } | null };
+    .maybeSingle() as { data: { first_name: string; last_name: string } | null };
+  const email = (await userEmails([paymentRow.user_id])).get(paymentRow.user_id);
 
-  if (profile?.email) {
+  if (profile && email) {
     const paidAt = paymentRow.payment_date
       ? new Date(paymentRow.payment_date).toLocaleDateString("en-GB", {
           day: "2-digit",
@@ -772,10 +821,10 @@ export async function rejectPayment(input: {
           year: "numeric",
         });
 
-    const emailResult = await sendEmailWithResend({
-      to: profile.email,
+    await sendEmailWithResend({
+      to: email,
       ...buildPaymentRejectedEmail({
-        recipientEmail: profile.email,
+        recipientEmail: email,
         recipientName: `${profile.first_name} ${profile.last_name}`.trim(),
         applicationRef: (paymentRow as any).reference || paymentId.slice(0, 12).toUpperCase(),
         amount: `₦${(paymentRow.amount || 0).toLocaleString()}`,
@@ -783,7 +832,6 @@ export async function rejectPayment(input: {
         reason,
       }),
     });
-    console.log("[rejectPayment] Email result:", emailResult);
   }
 
   return { success: true, paymentId };
@@ -881,11 +929,8 @@ export async function getAdminPaymentList(input: {
   };
 }
 
-export async function generateApplicationRRR(input?: { amount?: number }) {
-  const result = await createManualPayment({
-    entityType: "application",
-    amount: input?.amount || DEFAULT_APPLICATION_FEE,
-  });
+export async function generateApplicationRRR() {
+  const result = await createManualPayment({ entityType: "application" });
 
   return {
     rrr: null,
